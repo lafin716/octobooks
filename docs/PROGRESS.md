@@ -1,6 +1,6 @@
 # Project Progress
 
-Last Updated: 2026-11-20
+Last Updated: 2026-11-27
 Current Stage: **3단계 — 전체 개발 완료**
 Overall Progress: 1·2단계 완료(2026-10-09 컨펌), 3단계 Phase 1~7 전체 완료 + 개선 IMP-01~09 완료 (남은 항목은 사람 조치 — docs/BLOCKERS.md)
 
@@ -8,7 +8,11 @@ Overall Progress: 1·2단계 완료(2026-10-09 컨펌), 3단계 Phase 1~7 전체
 > 아래 체크리스트에서 첫 번째 미완료 항목부터 이어서 진행한다.
 > 게이트 통과: 2026-10-09 사용자 "컨펌". 3단계는 질문 없이 진행(결정 → DECISIONS, 사람 조치 → BLOCKERS).
 
-## rhymehub 피드백 키 앱 내 입력 (2026-11-20, ADR-147)
+## rhymehub 피드백 보내기 기능 제거 (2026-11-27, ADR-148)
+- [x] 상단 바 버튼·설정 > 일반 > 피드백·키 입력 창·SDK·`/api` 프록시·문구 제거
+- [x] 검증: typecheck·lint·test, 데스크톱 재빌드·실행
+
+## rhymehub 피드백 키 앱 내 입력 (2026-11-20, ADR-147 — ADR-148로 제거됨)
 - [x] 빌드 env·CI secrets(`VITE_RHYMEHUB_*`) 제거, 키 입력 창에서 rhk_ 키·서버 주소 입력 → 서버 확인 후 기기별 저장
 - [x] PC 상단 바 피드백 버튼, 설정 > 일반 > 피드백(상태·키 바꾸기·연결 해제), 문구 5개 언어
 - [x] 검증: typecheck·lint·test, 데스크톱 재빌드·실행
