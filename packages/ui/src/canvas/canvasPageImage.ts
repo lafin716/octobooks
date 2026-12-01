@@ -127,6 +127,7 @@ export async function canvasPageAttachment(doc: CanvasDoc, rect: CanvasRect, pag
   for (const item of doc.items) {
     if (!overlaps(item, rect)) continue;
     if (item.type === 'image') drawContained(ctx, await loadImage(item.src), item.x, item.y, item.w, item.h);
+    else if (item.type === 'video') drawVideoPlaceholder(ctx, item);
     else drawCard(ctx, item);
   }
 
@@ -156,4 +157,22 @@ export async function canvasPageAttachment(doc: CanvasDoc, rect: CanvasRect, pag
 function base64Bytes(url: string): number {
   const b64 = url.slice(url.indexOf(',') + 1);
   return Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+}
+
+/** 영상은 그림으로 내보낼 수 없어 자리만 그린다 — 검은 상자에 재생 표시 (ADR-150) */
+function drawVideoPlaceholder(ctx: CanvasRenderingContext2D, item: { x: number; y: number; w: number; h: number }) {
+  ctx.save();
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(item.x, item.y, item.w, item.h);
+  const r = Math.min(item.w, item.h) * 0.12;
+  const cx = item.x + item.w / 2;
+  const cy = item.y + item.h / 2;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 0.6, cy - r);
+  ctx.lineTo(cx + r, cy);
+  ctx.lineTo(cx - r * 0.6, cy + r);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }

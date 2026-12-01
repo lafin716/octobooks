@@ -274,6 +274,16 @@
     "label": "キャンバスの描画ボード",
     "gesturing": "拡大・移動中",
     "resize": "サイズ変更",
-    "importedImage": "取り込んだ画像"
+    "importedImage": "取り込んだ画像",
+    "play": "再生",
+    "pause": "一時停止"
+  },
+  "drop": {
+    "text": "テキスト",
+    "link": "リンク",
+    "video": "動画",
+    "videoTooLarge": "キャンバスに追加できる動画は{size}までです。",
+    "unsupported": "「{name}」はキャンバスに追加できない形式です。",
+    "imageBlocked": "画像を読み込めなかったため、リンクとして追加しました。"
   }
 }

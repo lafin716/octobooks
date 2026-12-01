@@ -274,6 +274,16 @@
     "label": "Canvas drawing board",
     "gesturing": "Zooming and moving",
     "resize": "Resize",
-    "importedImage": "Imported image"
+    "importedImage": "Imported image",
+    "play": "Play",
+    "pause": "Pause"
+  },
+  "drop": {
+    "text": "Text",
+    "link": "Link",
+    "video": "Video",
+    "videoTooLarge": "Videos up to {size} can be added to the canvas.",
+    "unsupported": "“{name}” can’t be added to the canvas.",
+    "imageBlocked": "Couldn’t load the image, so it was added as a link."
   }
 }

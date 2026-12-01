@@ -274,6 +274,16 @@
     "label": "캔버스 그림판",
     "gesturing": "확대·이동 중",
     "resize": "크기 조절",
-    "importedImage": "가져온 이미지"
+    "importedImage": "가져온 이미지",
+    "play": "재생",
+    "pause": "일시정지"
+  },
+  "drop": {
+    "text": "글",
+    "link": "링크",
+    "video": "영상",
+    "videoTooLarge": "영상은 {size}까지 캔버스에 넣을 수 있어요.",
+    "unsupported": "“{name}”은(는) 캔버스에 넣을 수 없는 형식이에요.",
+    "imageBlocked": "그림을 불러오지 못해 링크로 넣었어요."
   }
 }

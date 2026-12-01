@@ -194,7 +194,9 @@
     "image": "Hình ảnh",
     "file": "Tệp",
     "unsupportedPage": "Không thể đặt “{name}” lên trang vì định dạng hình ảnh không được hỗ trợ. Bạn có thể đặt hình ảnh PNG, JPEG, GIF hoặc WebP.",
-    "pageTooLarge": "Trang chỉ có thể chứa tệp có dung lượng tối đa {size}."
+    "pageTooLarge": "Trang chỉ có thể chứa tệp có dung lượng tối đa {size}.",
+    "video": "Video",
+    "unsupportedVideo": "“{name}” không phải định dạng video được hỗ trợ. Bạn có thể thêm MP4, WebM, OGG hoặc MOV."
   },
   "attachments": {
     "label": "Tệp đính kèm",

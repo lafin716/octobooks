@@ -194,7 +194,9 @@
     "image": "이미지",
     "file": "파일",
     "unsupportedPage": "“{name}”은(는) 넣을 수 없는 그림 형식이에요. PNG·JPEG·GIF·WebP를 넣을 수 있어요.",
-    "pageTooLarge": "페이지에는 {size}까지의 파일만 넣을 수 있어요."
+    "pageTooLarge": "페이지에는 {size}까지의 파일만 넣을 수 있어요.",
+    "video": "영상",
+    "unsupportedVideo": "“{name}”은(는) 넣을 수 없는 영상 형식이에요. MP4·WebM·OGG·MOV를 넣을 수 있어요."
   },
   "attachments": {
     "label": "첨부",

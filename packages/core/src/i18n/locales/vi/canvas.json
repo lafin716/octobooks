@@ -274,6 +274,16 @@
     "label": "Bảng vẽ canvas",
     "gesturing": "Đang phóng to và di chuyển",
     "resize": "Đổi kích thước",
-    "importedImage": "Hình ảnh đã nhập"
+    "importedImage": "Hình ảnh đã nhập",
+    "play": "Phát",
+    "pause": "Tạm dừng"
+  },
+  "drop": {
+    "text": "Văn bản",
+    "link": "Liên kết",
+    "video": "Video",
+    "videoTooLarge": "Chỉ có thể thêm video tối đa {size} vào canvas.",
+    "unsupported": "Không thể thêm “{name}” vào canvas.",
+    "imageBlocked": "Không tải được hình ảnh nên đã thêm dưới dạng liên kết."
   }
 }

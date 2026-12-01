@@ -79,6 +79,8 @@
     "pdf": "[PDF：{name}]",
     "imageNamed": "[图片：{name}]",
     "imageBare": "[图片]",
+    "videoNamed": "[视频：{name}]",
+    "videoBare": "[视频]",
     "handwriting": "[手写笔迹 {n} 笔]",
     "pages": "[{pages} 页]"
   },

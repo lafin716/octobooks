@@ -79,6 +79,8 @@
     "pdf": "[PDF: {name}]",
     "imageNamed": "[이미지: {name}]",
     "imageBare": "[이미지]",
+    "videoNamed": "[영상: {name}]",
+    "videoBare": "[영상]",
     "handwriting": "[손글씨 필기 {n}획]",
     "pages": "[{pages}쪽]"
   },

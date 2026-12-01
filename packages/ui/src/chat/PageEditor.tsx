@@ -1,4 +1,7 @@
 import {
+  externalLinkMarkdown,
+  mediaMarkdown,
+  type DropEntry,
   newPageTitle,
   PAGE_BLOCKS,
   applyPageBlock,
@@ -65,7 +68,8 @@ import { pushNotice } from '../app/sync';
 import { useBreakpoint } from '../app/useBreakpoint';
 import { cn } from '../lib/cn';
 import { annotationProps } from './anchorPlugin';
-import { pageEmbed } from './attach';
+import { pageEmbed, pageEmbedKind } from './attach';
+import { isOutsideDrag, readDrop } from '../app/dropIn';
 import { livePreview } from './livePreview';
 import { minimalChange } from './pageText';
 import { openBranch } from './open';
@@ -488,6 +492,47 @@ export function PageEditor({
     cur.focus();
   };
 
+  /**
+   * 바깥에서 끌어다 놓은 파일·링크·그림 주소를 놓은 자리에 넣는다 (ADR-150).
+   * 이미지·영상은 덩어리 `![이름](…)`, 다른 파일은 `[📎 이름](…)`, 링크는 글 사이 `[제목](주소)`.
+   */
+  const insertDropped = async (at: number, files: File[], entry: DropEntry | null) => {
+    let pos = at;
+    const block = (id: 'image' | 'file') => PAGE_BLOCKS.find((b) => b.id === id)!;
+    const put = (md: string, id: 'image' | 'file') => {
+      const cur = view.current;
+      if (!cur || latest.current.locked) return false;
+      const before = cur.state.doc.toString();
+      const p = Math.min(pos, before.length);
+      const r = applyPageBlock(before, p, p, { ...block(id), text: md });
+      cur.dispatch({ changes: minimalChange(before, r.text), selection: { anchor: r.selStart }, scrollIntoView: true, userEvent: 'input.drop' });
+      pos = r.selStart;
+      return true;
+    };
+    for (const file of files) {
+      const kind = pageEmbedKind(file);
+      const got = await pageEmbed(file, kind);
+      if (typeof got === 'string') {
+        pushNotice(got);
+        continue;
+      }
+      const md = kind === 'file' ? pageFileMarkdown(got.name, got.url) : mediaMarkdown(got.name, got.url, t(kind === 'image' ? 'chat.attach.image' : 'chat.attach.video'));
+      if (!put(md, kind === 'file' ? 'file' : 'image')) return;
+    }
+    if (entry?.kind === 'image' || entry?.kind === 'video') {
+      put(mediaMarkdown(entry.name, entry.url, t(entry.kind === 'image' ? 'chat.attach.image' : 'chat.attach.video')), 'image');
+    } else if (entry) {
+      const cur = view.current;
+      if (!cur || latest.current.locked) return;
+      const insert = entry.kind === 'link' ? externalLinkMarkdown(entry.title, entry.url) : entry.text;
+      const p = Math.min(pos, cur.state.doc.length);
+      cur.dispatch({ changes: { from: p, insert }, selection: { anchor: p + insert.length }, scrollIntoView: true, userEvent: 'input.drop' });
+    }
+    view.current?.focus();
+  };
+  const dropRef = useRef(insertDropped);
+  dropRef.current = insertDropped;
+
   const pickBlock = (block: PageBlock, at?: number) => {
     const v = view.current;
     const s = latest.current.slash;
@@ -778,6 +823,17 @@ export function PageEditor({
                 lastPointerType.current = e.pointerType;
               }
               return false;
+            },
+            // 바깥에서 끈 파일·링크·그림은 놓은 자리에 넣는다. 글만 끈 것(편집기 안 옮기기 포함)은 기본 동작 (ADR-150)
+            drop: (e, ed) => {
+              if (!isOutsideDrag(e.dataTransfer, false)) return false;
+              const { files, entry } = readDrop(e.dataTransfer!);
+              if (!files.length && !entry) return false;
+              e.preventDefault();
+              if (latest.current.locked) return true;
+              const at = ed.posAtCoords({ x: e.clientX, y: e.clientY }) ?? ed.state.selection.main.head;
+              void dropRef.current(at, files, entry);
+              return true;
             },
             // 우클릭은 블록·AI 채우기 메뉴. Shift+우클릭은 기본 메뉴(복사·붙여넣기)
             // 고른 글 위 우클릭은 선택 메뉴(가지·서식)나 기본 메뉴에 맡긴다 (ADR-086)

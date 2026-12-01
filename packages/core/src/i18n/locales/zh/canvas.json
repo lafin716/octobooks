@@ -274,6 +274,16 @@
     "label": "画布画板",
     "gesturing": "缩放·移动中",
     "resize": "调整大小",
-    "importedImage": "导入的图片"
+    "importedImage": "导入的图片",
+    "play": "播放",
+    "pause": "暂停"
+  },
+  "drop": {
+    "text": "文本",
+    "link": "链接",
+    "video": "视频",
+    "videoTooLarge": "画布中可添加的视频最大为 {size}。",
+    "unsupported": "“{name}”的格式无法添加到画布。",
+    "imageBlocked": "无法加载图片，已作为链接添加。"
   }
 }

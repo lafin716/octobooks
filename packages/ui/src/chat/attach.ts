@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { attachmentKindOf, canAddAttachment, formatBytes, newId, ATTACHMENT_LIMITS, PAGE_EMBED_MAX_BYTES, type Attachment } from '@branch/core';
+import { attachmentKindOf, canAddAttachment, formatBytes, newId, ATTACHMENT_LIMITS, PAGE_EMBED_MAX_BYTES, VIDEO_MIME_RE, type Attachment } from '@branch/core';
 
 /** 이미지 긴 변 최대 픽셀 (모델이 내부에서 줄이는 크기와 비슷하게, 전송량 절약) */
 const IMAGE_MAX_SIDE = 1600;
@@ -102,7 +102,11 @@ export function pastedTextAttachment(text: string, current: readonly Attachment[
 
 export const dataUrl = (a: Attachment) => `data:${a.mime};base64,${a.data}`;
 
-const PAGE_IMAGE = /^image\/(?:png|jpeg|gif|webp)$/;
+export const PAGE_IMAGE = /^image\/(?:png|jpeg|gif|webp)$/;
+
+/** 끌어다 놓은 파일을 본문에 어떻게 넣을지 — 이미지·영상은 그림으로, 나머지는 파일 링크 (ADR-150) */
+export const pageEmbedKind = (file: File): 'image' | 'video' | 'file' =>
+  PAGE_IMAGE.test(file.type.toLowerCase()) ? 'image' : VIDEO_MIME_RE.test(file.type) ? 'video' : 'file';
 /** 브라우저가 열면 스크립트가 도는 형식은 내려받기 전용으로 */
 const UNSAFE_MIME = /^(?:text\/html|image\/svg\+xml|application\/(?:xhtml\+)?xml|text\/xml)$/i;
 
@@ -110,14 +114,16 @@ const UNSAFE_MIME = /^(?:text\/html|image\/svg\+xml|application\/(?:xhtml\+)?xml
  * 페이지 본문에 바로 넣을 첨부 (ADR-077). 이미지는 줄여서, 파일은 그대로 data URL로.
  * 실패하면 사용자에게 보일 문구.
  */
-export async function pageEmbed(file: File, kind: 'image' | 'file'): Promise<{ name: string; url: string } | string> {
-  const name = file.name || (kind === 'image' ? t('chat.attach.image') : t('chat.attach.file'));
+export async function pageEmbed(file: File, kind: 'image' | 'video' | 'file'): Promise<{ name: string; url: string } | string> {
+  const name = file.name || (kind === 'image' ? t('chat.attach.image') : kind === 'video' ? t('chat.attach.video') : t('chat.attach.file'));
   try {
     let blob: Blob = file;
     let mime = file.type.toLowerCase();
     if (kind === 'image') {
       if (!PAGE_IMAGE.test(mime)) return t('chat.attach.unsupportedPage', { name });
       ({ blob, mime } = await prepareImage(file, mime));
+    } else if (kind === 'video') {
+      if (!VIDEO_MIME_RE.test(mime)) return t('chat.attach.unsupportedVideo', { name });
     } else if (!/^[\w.+-]+\/[\w.+-]+$/.test(mime) || UNSAFE_MIME.test(mime)) mime = 'application/octet-stream';
     if (blob.size > PAGE_EMBED_MAX_BYTES) return t('chat.attach.pageTooLarge', { size: formatBytes(PAGE_EMBED_MAX_BYTES) });
     return { name, url: `data:${mime};base64,${await readAsBase64(blob)}` };

@@ -1,5 +1,6 @@
 import { t } from './i18n';
 import type { ID, Message, Session } from './model';
+import { isVideoSrc, VIDEO_DATA_RE } from './drop';
 
 /**
  * 캔버스 세션 (ADR-079). 페이지(ADR-072)처럼 본문은 문서 메시지 하나이고, 그 content는 `CanvasDoc` JSON이다.
@@ -44,7 +45,15 @@ export interface CanvasTextItem extends CanvasBox {
   source?: CanvasSource;
 }
 
-export type CanvasItem = CanvasImageItem | CanvasTextItem;
+/** 영상 — 끌어다 놓은 영상 파일(data URL) 또는 영상 주소 (ADR-150) */
+export interface CanvasVideoItem extends CanvasBox {
+  type: 'video';
+  /** data:video/(mp4|webm|ogg|quicktime);base64,… 또는 영상 확장자의 http(s) 주소 */
+  src: string;
+  name?: string;
+}
+
+export type CanvasItem = CanvasImageItem | CanvasTextItem | CanvasVideoItem;
 
 export type CanvasTool = 'pen' | 'marker';
 
@@ -235,6 +244,10 @@ function parseItem(v: unknown): CanvasItem | null {
   if (o.type === 'image') {
     if (typeof o.src !== 'string' || !IMAGE_SRC_RE.test(o.src)) return null;
     return { ...box, type: 'image', src: o.src, ...(str(o.name, 300) ? { name: o.name } : {}) };
+  }
+  if (o.type === 'video') {
+    if (typeof o.src !== 'string' || !(VIDEO_DATA_RE.test(o.src) || (!o.src.startsWith('data:') && isVideoSrc(o.src)))) return null;
+    return { ...box, type: 'video', src: o.src, ...(str(o.name, 300) ? { name: o.name } : {}) };
   }
   if (o.type === 'text') {
     if (!str(o.title, 300) || typeof o.text !== 'string') return null;
@@ -538,6 +551,7 @@ export function canvasText(doc: CanvasDoc, max = 6000): string {
   if (doc.pdf) out.push(t('core.canvas.pdf', { name: doc.pdf.name }), '');
   for (const it of doc.items) {
     if (it.type === 'text') out.push(`## ${it.title}`, it.text.trim(), '');
+    else if (it.type === 'video') out.push(it.name ? t('core.canvas.videoNamed', { name: it.name }) : t('core.canvas.videoBare'), '');
     else out.push(it.name ? t('core.canvas.imageNamed', { name: it.name }) : t('core.canvas.imageBare'), '');
   }
   if (doc.strokes.length) out.push(t('core.canvas.handwriting', { n: doc.strokes.length }));

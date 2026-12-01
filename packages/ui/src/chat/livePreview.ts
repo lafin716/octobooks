@@ -1,4 +1,4 @@
-import { COLUMN_BREAK, COLUMNS_CLOSE, COLUMNS_OPEN, columnSpans, markdownBlocks, pageLinkId, type ID } from '@branch/core';
+import { COLUMN_BREAK, COLUMNS_CLOSE, COLUMNS_OPEN, columnSpans, isVideoSrc, markdownBlocks, pageLinkId, type ID } from '@branch/core';
 import { defaultKeymap, redo, undo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language';
@@ -165,14 +165,29 @@ class ImageWidget extends WidgetType {
     wrap.className = 'cm-lp-image' + (this.selected ? ' cm-lp-image-selected' : '');
     wrap.dataset.pageImage = '';
     if (this.selected) wrap.dataset.selected = '';
-    const img = document.createElement('img');
-    img.alt = this.alt;
-    img.draggable = false;
-    // 본문에 넣은 이미지(data:)와 http(s) 이미지만 그린다
-    if (/^data:image\/(?:png|jpeg|gif|webp);/i.test(this.src) || /^https?:\/\//i.test(this.src)) img.src = this.src;
-    wrap.appendChild(img);
-    wrap.addEventListener('mousedown', (e) => e.preventDefault());
+    if (isVideoSrc(this.src)) {
+      // 영상(ADR-150): 본문에 넣은 영상 data URL·영상 주소. 재생 단추는 쓸 수 있게 클릭을 막지 않는다
+      const video = document.createElement('video');
+      video.src = this.src;
+      video.controls = true;
+      video.preload = 'metadata';
+      video.draggable = false;
+      video.title = this.alt;
+      video.setAttribute('aria-label', this.alt);
+      wrap.appendChild(video);
+    } else {
+      const img = document.createElement('img');
+      img.alt = this.alt;
+      img.draggable = false;
+      // 본문에 넣은 이미지(data:)와 http(s) 이미지만 그린다
+      if (/^data:image\/(?:png|jpeg|gif|webp);/i.test(this.src) || /^https?:\/\//i.test(this.src)) img.src = this.src;
+      wrap.appendChild(img);
+    }
+    wrap.addEventListener('mousedown', (e) => {
+      if (!(e.target as Element).closest('video')) e.preventDefault();
+    });
     wrap.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('video')) return;
       e.preventDefault();
       if ((e.target as Element).closest('button')) return;
       const r = imageRangeAt(view, wrap);

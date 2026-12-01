@@ -79,6 +79,8 @@
     "pdf": "[PDF: {name}]",
     "imageNamed": "[画像: {name}]",
     "imageBare": "[画像]",
+    "videoNamed": "[動画: {name}]",
+    "videoBare": "[動画]",
     "handwriting": "[手書きメモ {n}画]",
     "pages": "[{pages}ページ]"
   },

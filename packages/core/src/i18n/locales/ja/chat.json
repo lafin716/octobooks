@@ -194,7 +194,9 @@
     "image": "画像",
     "file": "ファイル",
     "unsupportedPage": "「{name}」はページに配置できない画像形式です。PNG・JPEG・GIF・WebPを配置できます。",
-    "pageTooLarge": "ページに入れられるのは {size}までのファイルです。"
+    "pageTooLarge": "ページに入れられるのは {size}までのファイルです。",
+    "video": "動画",
+    "unsupportedVideo": "「{name}」は追加できない動画形式です。MP4・WebM・OGG・MOVを追加できます。"
   },
   "attachments": {
     "label": "添付",

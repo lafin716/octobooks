@@ -13,9 +13,10 @@ export interface CanvasPicture {
   h: number;
 }
 
-function loadImage(url: string): Promise<HTMLImageElement> {
+function loadImage(url: string, cors = false): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(t('canvas.image.readFailed')));
     img.src = url;
@@ -23,8 +24,8 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 }
 
 /** data URL·blob URL 이미지를 캔버스용 data URL로 바꾼다 */
-export async function pictureFromUrl(url: string): Promise<CanvasPicture> {
-  const img = await loadImage(url);
+export async function pictureFromUrl(url: string, cors = false): Promise<CanvasPicture> {
+  const img = await loadImage(url, cors);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   if (!w || !h) throw new Error(t('canvas.image.readFailed'));
@@ -51,3 +52,29 @@ export async function pictureFromFile(file: File): Promise<CanvasPicture> {
 
 /** 보관함 이미지 항목 */
 export const pictureFromAttachment = (a: Attachment): Promise<CanvasPicture> => pictureFromUrl(dataUrl(a));
+
+/**
+ * 바깥에서 끈 그림 주소 (ADR-150). 캔버스는 data URL만 담으므로 CORS를 허락한 그림만 다시 인코딩해 넣는다.
+ * 허락하지 않으면(그림이 더럽혀져 내보낼 수 없으면) 실패 — 부르는 쪽이 링크 카드로 넣는다.
+ */
+export const pictureFromRemote = (url: string): Promise<CanvasPicture> => pictureFromUrl(url, true);
+
+/** 영상의 원본 크기. 메타데이터를 못 읽으면 16:9 기본값 */
+export function videoSize(src: string): Promise<{ w: number; h: number }> {
+  const fallback = { w: 480, h: 270 };
+  return new Promise((resolve) => {
+    const v = document.createElement('video');
+    const done = (r: { w: number; h: number }) => {
+      clearTimeout(timer);
+      v.removeAttribute('src');
+      v.load();
+      resolve(r);
+    };
+    const timer = setTimeout(() => done(fallback), 5000);
+    v.preload = 'metadata';
+    v.muted = true;
+    v.onloadedmetadata = () => done(v.videoWidth && v.videoHeight ? { w: v.videoWidth, h: v.videoHeight } : fallback);
+    v.onerror = () => done(fallback);
+    v.src = src;
+  });
+}

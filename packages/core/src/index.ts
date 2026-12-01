@@ -22,6 +22,7 @@ export * from './prompts';
 export * from './turns';
 export * from './page';
 export * from './canvas';
+export * from './drop';
 export * from './pageAssist';
 export * from './pageFormat';
 export * from './pageColumns';

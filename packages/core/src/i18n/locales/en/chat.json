@@ -194,7 +194,9 @@
     "image": "Image",
     "file": "File",
     "unsupportedPage": "“{name}” can't be placed on a page. You can place PNG, JPEG, GIF, or WebP images.",
-    "pageTooLarge": "Pages can only hold files up to {size}."
+    "pageTooLarge": "Pages can only hold files up to {size}.",
+    "video": "Video",
+    "unsupportedVideo": "“{name}” is not a supported video format. You can add MP4, WebM, OGG or MOV."
   },
   "attachments": {
     "label": "Attachments",

@@ -79,6 +79,8 @@
     "pdf": "[PDF: {name}]",
     "imageNamed": "[Image: {name}]",
     "imageBare": "[Image]",
+    "videoNamed": "[Video: {name}]",
+    "videoBare": "[Video]",
     "handwriting": "[Handwriting: {n} strokes]",
     "pages": "[{pages} pages]"
   },

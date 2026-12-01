@@ -7,7 +7,13 @@ import {
   canvasPageCount,
   canvasPageRects,
   CANVAS_MAX_CHARS,
+  dropTitle,
+  externalLinkMarkdown,
+  formatBytes,
   keepCanvasSettings,
+  PAGE_EMBED_MAX_BYTES,
+  VIDEO_MIME_RE,
+  type DropEntry,
   newId,
   pageDoc,
   parseCanvas,
@@ -40,7 +46,8 @@ import { ImportMenu, ImportPicker, type ImportEntry, type ImportSource } from '.
 import { CanvasSettings } from './CanvasSettings';
 import { confirm } from '../components/ConfirmDialog';
 import { CanvasToolbar, INK_HEXES, type CanvasToolId } from './CanvasToolbar';
-import { pictureFromFile, type CanvasPicture } from './canvasImage';
+import { pictureFromFile, pictureFromRemote, videoSize, type CanvasPicture } from './canvasImage';
+import { isOutsideDrag, readDrop } from '../app/dropIn';
 import { canvasPageAttachment } from './canvasPageImage';
 import { pdfFromFile } from './canvasPdf';
 import { saveToVault } from '../vault/save';
@@ -72,6 +79,8 @@ const SAVE_DELAY = 500;
 const HISTORY_MAX = 100;
 /** 그림을 가져올 때 긴 변의 최대 길이 (캔버스 px) */
 const PICTURE_MAX = 360;
+/** 영상은 조금 크게 놓는다 (긴 변) */
+const VIDEO_MAX = 480;
 const TEXT_CARD = { w: 320, h: 260 };
 /** 같은 자리에 연달아 가져올 때 살짝 어긋나게 */
 const CASCADE = 24;
@@ -515,21 +524,24 @@ function CanvasEditor({ sessionId, content }: { sessionId: ID; content: string |
     setSelectedId(null);
   }, [selectedId, commit]);
 
-  /** 가져온 것들을 보드 가운데에 놓는다. 한 번에 가져온 것은 실행 취소 한 칸이다 */
-  const addEntries = (entries: ImportEntry[]) => {
+  /**
+   * 가져온 것들을 보드 가운데(at이 있으면 그 화면 좌표, 보드 기준)에 놓는다.
+   * 한 번에 가져온 것은 실행 취소 한 칸이다
+   */
+  const addEntries = (entries: ImportEntry[], at?: { x: number; y: number }) => {
     const r = boardRef.current?.getBoundingClientRect();
-    const c = toWorld(view, (r?.width ?? 0) / 2, (r?.height ?? 0) / 2);
+    const c = toWorld(view, at?.x ?? (r?.width ?? 0) / 2, at?.y ?? (r?.height ?? 0) / 2);
     let next = docRef.current;
     let lastId: ID | null = null;
     entries.forEach((e, j) => {
       const off = ((next.items.length + j) % 8) * CASCADE;
       const id = newId('i');
       let item: CanvasItem;
-      if (e.kind === 'image') {
-        const s = Math.min(1, PICTURE_MAX / Math.max(e.w, e.h));
+      if (e.kind === 'image' || e.kind === 'video') {
+        const s = Math.min(1, (e.kind === 'video' ? VIDEO_MAX : PICTURE_MAX) / Math.max(e.w, e.h));
         const w = e.w * s;
         const h = e.h * s;
-        item = { type: 'image', id, x: c.x - w / 2 + off, y: c.y - h / 2 + off, w, h, src: e.src, name: e.name };
+        item = { type: e.kind, id, x: c.x - w / 2 + off, y: c.y - h / 2 + off, w, h, src: e.src, name: e.name };
       } else {
         item = {
           type: 'text',
@@ -540,7 +552,7 @@ function CanvasEditor({ sessionId, content }: { sessionId: ID; content: string |
           h: TEXT_CARD.h,
           title: e.title,
           text: e.text,
-          source: e.source,
+          ...(e.source ? { source: e.source } : {}),
         };
       }
       next = addCanvasItem(next, item);
@@ -565,6 +577,62 @@ function CanvasEditor({ sessionId, content }: { sessionId: ID; content: string |
       }
     }
     if (entries.length) addEntries(entries);
+  };
+
+  /** 바깥에서 끈 파일 하나를 캔버스 항목으로 — 이미지는 다시 인코딩, 영상은 3MB까지 data URL (ADR-150) */
+  const entryFromFile = async (f: File): Promise<ImportEntry | null> => {
+    try {
+      if (f.type.startsWith('image/')) return { kind: 'image', ...(await pictureFromFile(f)), name: f.name };
+      if (VIDEO_MIME_RE.test(f.type)) {
+        if (f.size > PAGE_EMBED_MAX_BYTES) {
+          pushNotice(t('canvas.drop.videoTooLarge', { size: formatBytes(PAGE_EMBED_MAX_BYTES) }));
+          return null;
+        }
+        const src = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result).replace(/^data:[^;,]*/, `data:${f.type.toLowerCase()}`));
+          r.onerror = () => reject(r.error ?? new Error(t('canvas.panel.importFail', { name: f.name })));
+          r.readAsDataURL(f);
+        });
+        return { kind: 'video', src, ...(await videoSize(src)), name: f.name || t('canvas.drop.video') };
+      }
+      pushNotice(t('canvas.drop.unsupported', { name: f.name }));
+    } catch (err) {
+      pushNotice(err instanceof Error ? err.message : t('canvas.panel.importFail', { name: f.name }));
+    }
+    return null;
+  };
+
+  /** 끈 링크·그림 주소·영상 주소·글을 캔버스 항목으로 */
+  const entryFromDrop = async (d: DropEntry): Promise<ImportEntry> => {
+    const link = (title: string, url: string): ImportEntry => ({ kind: 'text', title: dropTitle(title, t('canvas.drop.link')), text: externalLinkMarkdown(title, url) });
+    switch (d.kind) {
+      case 'image':
+        try {
+          return { kind: 'image', ...(await pictureFromRemote(d.url)), name: d.name };
+        } catch {
+          // CORS를 허락하지 않는 그림은 담을 수 없다 — 링크 카드로
+          pushNotice(t('canvas.drop.imageBlocked'));
+          return link(d.name, d.url);
+        }
+      case 'video':
+        return { kind: 'video', src: d.url, ...(await videoSize(d.url)), name: d.name };
+      case 'link':
+        return link(d.title, d.url);
+      case 'text':
+        return { kind: 'text', title: dropTitle(d.text, t('canvas.drop.text')), text: d.text };
+    }
+  };
+
+  const onDropIn = async (dt: DataTransfer, at: { x: number; y: number }) => {
+    const { files, entry } = readDrop(dt);
+    const entries: ImportEntry[] = [];
+    for (const f of files) {
+      const e = await entryFromFile(f);
+      if (e) entries.push(e);
+    }
+    if (entry) entries.push(await entryFromDrop(entry));
+    if (entries.length) addEntries(entries, at);
   };
 
   const pickSource = (source: ImportSource) => {
@@ -661,7 +729,21 @@ function CanvasEditor({ sessionId, content }: { sessionId: ID; content: string |
         }}
         onEyeDropBoard={() => setEyeDropping(true)}
       />
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        className="relative flex min-h-0 flex-1 flex-col"
+        // 바깥(브라우저·파인더)에서 끈 그림·영상·링크·글을 놓은 자리에 넣는다 (ADR-150)
+        onDragOver={(e) => {
+          if (!isOutsideDrag(e.dataTransfer) || presenting) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        }}
+        onDrop={(e) => {
+          if (!isOutsideDrag(e.dataTransfer) || presenting) return;
+          e.preventDefault();
+          const r = boardRef.current?.getBoundingClientRect();
+          void onDropIn(e.dataTransfer, { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) });
+        }}
+      >
         <CanvasBoard
           doc={doc}
           view={view}

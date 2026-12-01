@@ -16,6 +16,7 @@ import {
   type ID,
 } from '@branch/core';
 import { memo, useEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { Markdown } from '../chat/Markdown';
 import { cn } from '../lib/cn';
@@ -395,8 +396,8 @@ export function CanvasBoard({ doc, view, onView, tool, color, size, nib, selecte
       const patch =
         g.kind === 'move'
           ? { x: g.item.x + dx, y: g.item.y + dy }
-          : g.item.type === 'image'
-            ? // 그림은 가로세로 비율을 지킨다
+          : g.item.type === 'image' || g.item.type === 'video'
+            ? // 그림·영상은 가로세로 비율을 지킨다
               (() => {
                 const s = Math.max((g.item.w + dx) / g.item.w, 0.01);
                 return { w: g.item.w * s, h: g.item.h * s };
@@ -575,6 +576,14 @@ const ItemView = memo(function ItemView({ item, selected, movable, k }: { item: 
       </div>
     );
   }
+  if (item.type === 'video') {
+    return (
+      <div data-canvas-item={item.id} data-selected={selected || undefined} role="group" aria-label={item.name ?? t('canvas.drop.video')} className={frame} style={box}>
+        <VideoView src={item.src} k={k} />
+        {handle}
+      </div>
+    );
+  }
   return (
     <div data-canvas-item={item.id} data-selected={selected || undefined} role="article" aria-label={item.title} className={frame} style={box}>
       <div className="flex size-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
@@ -591,3 +600,44 @@ const ItemView = memo(function ItemView({ item, selected, movable, k }: { item: 
     </div>
   );
 });
+
+/**
+ * 캔버스 영상 (ADR-150). 끌기·크기 조절은 판이 처리하므로 영상 자체는 누르지 못하게 두고,
+ * 재생·일시정지는 모서리 단추로 — 단추를 누를 때는 판의 끌기가 시작되지 않게 막는다.
+ */
+function VideoView({ src, k }: { src: string; k: number }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const size = 32 / k;
+  return (
+    <>
+      <video
+        ref={ref}
+        src={src}
+        preload="metadata"
+        playsInline
+        loop
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        className="pointer-events-none size-full rounded-lg bg-black object-contain"
+      />
+      <button
+        type="button"
+        data-canvas-play=""
+        aria-label={playing ? t('canvas.board.pause') : t('canvas.board.play')}
+        className="absolute flex items-center justify-center rounded-full bg-black/60 text-white"
+        style={{ width: size, height: size, left: 8 / k, bottom: 8 / k }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          const v = ref.current;
+          if (!v) return;
+          if (v.paused) void v.play().catch(() => setPlaying(false));
+          else v.pause();
+        }}
+      >
+        {playing ? <Pause size={16 / k} aria-hidden /> : <Play size={16 / k} aria-hidden />}
+      </button>
+    </>
+  );
+}

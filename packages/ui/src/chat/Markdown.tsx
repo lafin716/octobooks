@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { pageLinkId, type ID, type SegmentMap, type Annotation } from '@branch/core';
+import { isVideoSrc, pageLinkId, type ID, type SegmentMap, type Annotation } from '@branch/core';
 import 'katex/dist/katex.min.css';
 import { FileText } from 'lucide-react';
 import { createContext, memo, useContext, useMemo, type ComponentProps } from 'react';
@@ -50,7 +50,7 @@ function Pre(props: ComponentProps<'pre'> & ExtraProps) {
  */
 const urlTransform: UrlTransform = (url, key) => {
   if (!url.startsWith('data:')) return defaultUrlTransform(url);
-  if (key === 'src') return /^data:image\/(?:png|jpeg|gif|webp)[;,]/i.test(url) ? url : '';
+  if (key === 'src') return /^data:(?:image\/(?:png|jpeg|gif|webp)|video\/(?:mp4|webm|ogg|quicktime))[;,]/i.test(url) ? url : '';
   if (key === 'href') return /^data:(?:text\/html|image\/svg|application\/xhtml|text\/xml|application\/xml)/i.test(url) ? '' : url;
   return '';
 };
@@ -108,8 +108,16 @@ function Anchor({ node: _node, href, children, ...rest }: ComponentProps<'a'> & 
   );
 }
 
+/** `![이름](영상)`은 영상으로 그린다 (ADR-150) */
+function Img({ node: _node, ...rest }: ComponentProps<'img'> & ExtraProps) {
+  const src = typeof rest.src === 'string' ? rest.src : '';
+  if (src && isVideoSrc(src)) return <video src={src} controls preload="metadata" title={rest.alt} aria-label={rest.alt} />;
+  return <img {...rest} />;
+}
+
 const components: Options['components'] = {
   pre: Pre,
+  img: Img,
   a: Anchor,
   input: Input,
   // 커리큘럼 챕터 줄에 가지 버튼 (BranchSuggestContext가 있을 때만)

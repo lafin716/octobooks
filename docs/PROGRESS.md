@@ -8,6 +8,12 @@ Overall Progress: 1·2단계 완료(2026-10-09 컨펌), 3단계 Phase 1~7 전체
 > 아래 체크리스트에서 첫 번째 미완료 항목부터 이어서 진행한다.
 > 게이트 통과: 2026-10-09 사용자 "컨펌". 3단계는 질문 없이 진행(결정 → DECISIONS, 사람 조치 → BLOCKERS).
 
+## 페이지·캔버스에 바깥에서 끌어다 놓기 (2026-12-01, ADR-150)
+- [x] core `drop.ts`(`readDropData`·`externalLinkMarkdown`·`mediaMarkdown`·`isVideoSrc` 등) + 테스트, 캔버스 `video` 항목 파싱
+- [x] 페이지: 이미지·영상·파일 → 놓은 자리에 블록, 링크 → `[제목](주소)`, 글은 편집기 기본 동작. 편집기·읽기 화면에서 영상 재생
+- [x] 캔버스: 이미지 → 그림(바깥 주소는 CORS 실패 시 링크 카드), 영상 → 영상 항목(재생/일시정지, 3MB), 링크·글 → 글 카드
+- [x] 검증: typecheck·lint·test, 데스크톱 재빌드·실행
+
 ## 좌측 패널 하위 항목 끌어서 순서 바꾸기 (2026-12-01, ADR-149)
 - [x] core `Session.order`·`orderedChildrenOf`·`reorderValue` + 테스트, store·sync `setSessionOrder`/`session.order`
 - [x] 사이드바 하위 행 드래그 앤 드롭(놓을 자리 표시선)

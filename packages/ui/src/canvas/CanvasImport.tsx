@@ -23,8 +23,9 @@ export type ImportSource = 'image' | 'pdf' | 'session' | 'page' | 'vault';
 
 /** 가져온 한 덩이: 글 카드 또는 그림 */
 export type ImportEntry =
-  | { kind: 'text'; title: string; text: string; source: CanvasSource }
-  | { kind: 'image'; src: string; w: number; h: number; name: string };
+  | { kind: 'text'; title: string; text: string; source?: CanvasSource }
+  | { kind: 'image'; src: string; w: number; h: number; name: string }
+  | { kind: 'video'; src: string; w: number; h: number; name: string };
 
 const LOAD_TIMEOUT_MS = 20_000;
 
