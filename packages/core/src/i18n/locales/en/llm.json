@@ -161,21 +161,10 @@
       "meta": "> octobooks study pack · {date} · {branches} branches · {summaries} summaries · {messages} messages",
       "toc": "## Contents",
       "howTitle": "## Continue studying on another device",
-      "howImport": "In the octobooks app, open Understanding notes › **Import study** and choose this zip file (or the `study.json` inside it).",
+      "howImport": "In the octobooks app, open **Export · Import** › Import and choose this zip file (or the `study.json` inside it).",
       "howMerge": "If the same study already exists, each branch keeps whichever side changed more recently, and branches that exist only on this device are left as they are."
     },
-    "digest": {
-      "title": "# Study source: {title}",
-      "guide": "> octobooks study tree. Numbers show branch position (\"1.2\" = the 2nd sub-branch of branch 1). \"Branched passage\" is text the learner selected because they did not know it; \"What I understood\" is the summary the learner wrote.",
-      "anchor": "Branched passage:",
-      "summary": "What I understood:",
-      "root": "[Root] ",
-      "branch": "[{n}] ",
-      "question": "**Q.** {body}",
-      "answer": "**A.** {body}",
-      "truncated": " …(shortened)",
-      "cutNote": "\n> The source was long, so only the beginning of {count} answers is included.\n"
-    }
+    "archiveName": "octobooks-{count}-studies-"
   },
   "schedule": {
     "heading": "## Schedule request",

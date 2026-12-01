@@ -1,0 +1,48 @@
+{
+  "importFail": {
+    "offline": "PC와 연결되어 있지 않아요. 연결된 뒤 다시 가져오세요.",
+    "timeout": "PC가 응답하지 않아요. 잠시 후 다시 시도하세요.",
+    "conflict": "같은 id를 쓰는 다른 학습이 PC에 있어 가져오지 않았어요.",
+    "forbidden": "이미 있는 학습을 덮어쓰려면 PC 설정에서 원격 삭제를 허용해야 해요.",
+    "invalid": "이 파일은 원격으로 보내기에 너무 크거나 형식이 맞지 않아요. PC 앱에서 가져오세요.",
+    "rateLimit": "요청이 너무 잦아요. 잠시 후 다시 시도하세요.",
+    "fallback": "PC에서 가져오지 못했어요."
+  },
+  "study": {
+    "loadTimeout": "PC에서 대화를 다 받지 못했어요. 잠시 후 다시 시도하세요.",
+    "notFound": "학습을 찾지 못했어요.",
+    "tooBig": "파일이 너무 커요.",
+    "partAdded": "추가 {count}",
+    "partUpdated": "갱신 {count}",
+    "partKept": "유지 {count}",
+    "partSkipped": "생성 중이라 건너뜀 {count}",
+    "importFailPc": "PC에서 가져오지 못했어요."
+  },
+  "modal": {
+    "label": "내보내기 · 가져오기",
+    "close": "닫기",
+    "tabExport": "내보내기",
+    "tabImport": "가져오기",
+    "exportHint": "내보낼 학습과 세션을 고르세요. 가지를 고르면 그 위 세션도 함께 담겨요.",
+    "emptyExport": "내보낼 학습이 없어요.",
+    "selectAll": "모두 선택",
+    "selectNone": "모두 해제",
+    "picked": "학습 {roots}개 · 세션 {count}개",
+    "export": "내보내기",
+    "exported": "학습 {count}개를 zip으로 저장했어요. 다른 기기의 [내보내기 · 가져오기 › 가져오기]로 불러오세요.",
+    "importHint": "다른 기기에서 내보낸 zip(또는 study.json)을 고르면 담긴 학습과 세션을 골라 가져올 수 있어요.",
+    "pickFile": "파일 고르기",
+    "otherFile": "다른 파일",
+    "importFileLabel": "가져올 파일 선택",
+    "fileInfo": "{name} · 학습 {count}개",
+    "fileSkipped": "읽지 못한 학습 {count}개는 뺐어요.",
+    "import": "가져오기",
+    "importedLocal": "“{title}” — {parts}",
+    "importedPc": "“{title}” — PC로 가져왔어요",
+    "importFailed": "“{title}” — {error}",
+    "importDone": "학습 {ok}/{total}개를 가져왔어요.",
+    "open": "열기",
+    "expand": "펼치기",
+    "collapse": "접기"
+  }
+}

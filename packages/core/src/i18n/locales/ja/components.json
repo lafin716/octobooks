@@ -72,7 +72,6 @@
     "listExpand": "セッション一覧を展開する",
     "listToggleTitle": "{label} ({shortcut})",
     "mindmap": "マインドマップ",
-    "notes": "理解ノート",
     "search": "検索",
     "sessionList": "セッション一覧",
     "sessionSearch": "セッション検索",
@@ -81,6 +80,7 @@
     "themeDark": "ダーク",
     "themeLight": "ライト",
     "themeSystem": "システム",
+    "transfer": "エクスポート · インポート",
     "vault": "ライブラリ"
   }
 }

@@ -161,21 +161,10 @@
       "meta": "> octobooks 学習パック · {date} · 分岐 {branches}件 · 要約 {summaries}件 · メッセージ {messages}件",
       "toc": "## 目次",
       "howTitle": "## 別の端末で学習を続ける",
-      "howImport": "octobooksアプリで理解ノート › **学習をインポート**を押し、このzipファイル（または中の `study.json`）を選んでください。",
+      "howImport": "octobooksアプリで**エクスポート · インポート** › インポートを押し、このzipファイル（または中の `study.json`）を選んでください。",
       "howMerge": "同じ学習がすでにある場合、分岐ごとに、より最近変更された方を残し、その端末にだけある分岐はそのまま残します。"
     },
-    "digest": {
-      "title": "# 学習の原文: {title}",
-      "guide": "> octobooksの学習ツリーです。番号は分岐の位置を表します（「1.2」= 1番目の分岐の2番目の下位分岐）。「分岐した原文」は学習者が分からなかった部分として選んだテキスト、「自分が理解したこと」は学習者が自分で整理した要約です。",
-      "anchor": "分岐した原文:",
-      "summary": "自分が理解したこと:",
-      "root": "[ルート] ",
-      "branch": "[{n}] ",
-      "question": "**Q.** {body}",
-      "answer": "**A.** {body}",
-      "truncated": " …（省略）",
-      "cutNote": "\n> 原文が長いため、回答{count}件のうち先頭部分だけを含めています。\n"
-    }
+    "archiveName": "octobooks-学習{count}件-"
   },
   "schedule": {
     "heading": "## 予約リクエスト",

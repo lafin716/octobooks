@@ -72,7 +72,6 @@
     "listExpand": "Expand session list",
     "listToggleTitle": "{label} ({shortcut})",
     "mindmap": "Mind map",
-    "notes": "Study notes",
     "search": "Search",
     "sessionList": "Session list",
     "sessionSearch": "Search sessions",
@@ -81,6 +80,7 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "themeSystem": "System",
+    "transfer": "Export · Import",
     "vault": "Library"
   }
 }

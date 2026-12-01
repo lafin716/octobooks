@@ -1,0 +1,48 @@
+{
+  "importFail": {
+    "offline": "Chưa kết nối với PC. Hãy nhập lại sau khi đã kết nối.",
+    "timeout": "PC không phản hồi. Hãy thử lại sau ít phút.",
+    "conflict": "Chưa nhập vì trên PC đã có một việc học khác dùng cùng id.",
+    "forbidden": "Để ghi đè việc học đã có, hãy cho phép xóa từ xa trong cài đặt PC.",
+    "invalid": "Tệp này quá lớn hoặc sai định dạng để gửi từ xa. Hãy nhập trong ứng dụng PC.",
+    "rateLimit": "Yêu cầu quá dày. Hãy thử lại sau ít phút.",
+    "fallback": "Không thể nhập trên PC."
+  },
+  "study": {
+    "loadTimeout": "Chưa nhận đủ hội thoại từ PC. Hãy thử lại sau ít phút.",
+    "notFound": "Không tìm thấy việc học.",
+    "tooBig": "Tệp quá lớn.",
+    "partAdded": "Thêm {count}",
+    "partUpdated": "Cập nhật {count}",
+    "partKept": "Giữ {count}",
+    "partSkipped": "Bỏ qua vì đang tạo {count}",
+    "importFailPc": "Không thể nhập trên PC."
+  },
+  "modal": {
+    "label": "Xuất · Nhập",
+    "close": "Đóng",
+    "tabExport": "Xuất",
+    "tabImport": "Nhập",
+    "exportHint": "Chọn các bài học và phiên cần xuất. Khi chọn một nhánh, các phiên phía trên nó cũng được đưa vào.",
+    "emptyExport": "Không có bài học nào để xuất.",
+    "selectAll": "Chọn tất cả",
+    "selectNone": "Bỏ chọn tất cả",
+    "picked": "{roots} bài học · {count} phiên",
+    "export": "Xuất",
+    "exported": "Đã lưu {count} bài học thành tệp zip. Mở trên thiết bị khác bằng [Xuất · Nhập › Nhập].",
+    "importHint": "Chọn tệp zip (hoặc study.json) đã xuất từ thiết bị khác, rồi chọn các bài học và phiên cần nhập.",
+    "pickFile": "Chọn tệp",
+    "otherFile": "Tệp khác",
+    "importFileLabel": "Chọn tệp để nhập",
+    "fileInfo": "{name} · {count} bài học",
+    "fileSkipped": "Đã bỏ qua {count} bài học không đọc được.",
+    "import": "Nhập",
+    "importedLocal": "“{title}” — {parts}",
+    "importedPc": "“{title}” — đã nhập vào PC",
+    "importFailed": "“{title}” — {error}",
+    "importDone": "Đã nhập {ok}/{total} bài học.",
+    "open": "Mở",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn"
+  }
+}

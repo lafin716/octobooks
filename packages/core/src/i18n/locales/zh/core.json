@@ -97,15 +97,6 @@
     "attachments": "[附件] {names}",
     "splitQuestion": "分离的问题"
   },
-  "notes": {
-    "header": "> octobooks 理解笔记 · {date} · 分支 {branches} 个 · 摘要 {summaries} 个",
-    "empty": "还没有分支。请在回答中选中不懂的部分来创建分支。",
-    "path": "路径：{path}",
-    "summary": "**我理解的内容** — {summary}",
-    "noSummary": "_没有摘要 — 在分支中使用 [将摘要附加到父级] 即可填入。_",
-    "defaultName": "理解笔记",
-    "fileTag": "理解笔记"
-  },
   "backupMarkdown": {
     "title": "# octobooks 备份",
     "asOf": "截至 {at}。如需恢复，请在应用的 设置 › 备份 中使用 backup JSON。",

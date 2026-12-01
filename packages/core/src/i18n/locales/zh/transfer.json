@@ -1,0 +1,48 @@
+{
+  "importFail": {
+    "offline": "未连接到电脑。连接后请重新导入。",
+    "timeout": "电脑没有响应。请稍后再试。",
+    "conflict": "电脑上已有使用相同 id 的其他学习内容，因此没有导入。",
+    "forbidden": "要覆盖已有的学习内容，需要在电脑设置中允许远程删除。",
+    "invalid": "此文件太大或格式不正确，无法远程发送。请在电脑应用中导入。",
+    "rateLimit": "请求过于频繁。请稍后再试。",
+    "fallback": "无法在电脑上导入。"
+  },
+  "study": {
+    "loadTimeout": "未能从电脑完整接收对话。请稍后再试。",
+    "notFound": "找不到该学习内容。",
+    "tooBig": "文件太大。",
+    "partAdded": "新增 {count}",
+    "partUpdated": "更新 {count}",
+    "partKept": "保留 {count}",
+    "partSkipped": "生成中，已跳过 {count}",
+    "importFailPc": "无法在电脑上导入。"
+  },
+  "modal": {
+    "label": "导出 · 导入",
+    "close": "关闭",
+    "tabExport": "导出",
+    "tabImport": "导入",
+    "exportHint": "请选择要导出的学习和会话。选择分支时，其上层会话也会一并包含。",
+    "emptyExport": "没有可导出的学习。",
+    "selectAll": "全选",
+    "selectNone": "全部取消",
+    "picked": "学习 {roots} 个 · 会话 {count} 个",
+    "export": "导出",
+    "exported": "已将 {count} 个学习保存为 zip。请在其他设备的［导出 · 导入 › 导入］中打开。",
+    "importHint": "选择在其他设备导出的 zip（或 study.json）后，可以挑选其中的学习和会话导入。",
+    "pickFile": "选择文件",
+    "otherFile": "其他文件",
+    "importFileLabel": "选择要导入的文件",
+    "fileInfo": "{name} · 学习 {count} 个",
+    "fileSkipped": "已排除无法读取的 {count} 个学习。",
+    "import": "导入",
+    "importedLocal": "“{title}” — {parts}",
+    "importedPc": "“{title}” — 已导入到 PC",
+    "importFailed": "“{title}” — {error}",
+    "importDone": "已导入 {ok}/{total} 个学习。",
+    "open": "打开",
+    "expand": "展开",
+    "collapse": "收起"
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Session } from '../src/model';
-import { orderedChildrenOf, reorderValue, type SessionMap } from '../src/tree';
+import { listedRootSessions, orderedChildrenOf, reorderValue, rootReorderPatch, type SessionMap } from '../src/tree';
 
 const mk = (id: string, parentId: string | null, createdAt: number, order?: number): Session => ({
   id,
@@ -57,5 +57,48 @@ describe('sidebar sibling order (ADR-149)', () => {
     expect(reorderValue(m, 'a', 'a', 'after')).toBeUndefined();
     expect(reorderValue(m, 'x', 'b', 'before')).toBeUndefined();
     expect(reorderValue(m, 'r', 'a', 'before')).toBeUndefined();
+  });
+});
+
+describe('root order (ADR-151)', () => {
+  const root = (id: string, updatedAt: number): Session => ({ ...mk(id, null, updatedAt), rootId: id });
+  const roots = (): SessionMap => ({ p: root('p', 100), q: root('q', 200), s: root('s', 300) });
+  const msgs = (m: SessionMap) => Object.fromEntries(Object.keys(m).map((id) => [id, [{} as never]]));
+  const list = (m: SessionMap) => listedRootSessions(m, msgs(m)).map((s) => s.id);
+  const apply = (m: SessionMap, patch: Record<string, number>): SessionMap => {
+    const out = { ...m };
+    for (const [id, order] of Object.entries(patch)) out[id] = { ...out[id]!, order };
+    return out;
+  };
+  const moveRoot = (m: SessionMap, id: string, target: string, place: 'before' | 'after') => {
+    const patch = rootReorderPatch(m, msgs(m), id, target, place);
+    expect(patch).toBeTruthy();
+    return apply(m, patch!);
+  };
+
+  it('defaults to most recently updated first', () => {
+    expect(list(roots())).toEqual(['s', 'q', 'p']);
+  });
+
+  it('moves roots and freezes the rest so updates do not reshuffle them', () => {
+    let m = moveRoot(roots(), 'p', 's', 'before');
+    expect(list(m)).toEqual(['p', 's', 'q']);
+    m = { ...m, q: { ...m.q!, updatedAt: 999 } };
+    expect(list(m)).toEqual(['p', 's', 'q']);
+    m = moveRoot(m, 'p', 'q', 'after');
+    expect(list(m)).toEqual(['s', 'q', 'p']);
+  });
+
+  it('puts new unordered roots on top', () => {
+    let m = moveRoot(roots(), 'p', 's', 'before');
+    m = { ...m, n: root('n', 400) };
+    expect(list(m)).toEqual(['n', 'p', 's', 'q']);
+  });
+
+  it('rejects children, no-op and unknown ids', () => {
+    const m = { ...roots(), c: { ...mk('c', 'p', 50), rootId: 'p' } };
+    expect(rootReorderPatch(m, msgs(m), 's', 'q', 'before')).toBeUndefined();
+    expect(rootReorderPatch(m, msgs(m), 'c', 'q', 'before')).toBeUndefined();
+    expect(rootReorderPatch(m, msgs(m), 'zz', 'q', 'before')).toBeUndefined();
   });
 });

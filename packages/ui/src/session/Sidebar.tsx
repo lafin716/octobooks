@@ -1,6 +1,6 @@
 import { t, tx } from '../i18n';
 import { OctoMark } from '../components/OctoMark';
-import { childrenOf, listedRootSessions, orderedChildrenOf, reorderValue, type ID } from '@branch/core';
+import { childrenOf, listedRootSessions, orderedChildrenOf, reorderValue, rootReorderPatch, type ID } from '@branch/core';
 import { ArrowLeftRight, ChevronRight, ChevronsDownUp, FileText, Folder, FolderOpen, GitBranch, MessageSquareText, PenLine, Plus, Settings2, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { actions, appStore, useApp, useAppShallow } from '../app/store';
@@ -254,7 +254,8 @@ function dragProps(id: ID) {
 }
 
 /**
- * 하위 항목 끌어서 순서 바꾸기 (ADR-149): 같은 부모의 다른 행 위·아래 절반에 놓으면 그 앞·뒤로 옮긴다.
+ * 끌어서 순서 바꾸기: 같은 부모의 다른 행 위·아래 절반에 놓으면 그 앞·뒤로 옮긴다.
+ * 하위 항목(ADR-149)과 최상위 세션끼리(ADR-151) 모두.
  * 끄는 중인 세션은 dragProps가 useUi.dragSessionId에 둔다
  */
 function useReorderDrop(id: ID) {
@@ -263,7 +264,8 @@ function useReorderDrop(id: ID) {
     if (!dragged || dragged === id) return false;
     const { sessions } = appStore.getState();
     const a = sessions[dragged];
-    return !!a?.parentId && a.parentId === sessions[id]?.parentId;
+    const b = sessions[id];
+    return !!a && !!b && a.parentId === b.parentId;
   };
   const placeOf = (e: DragEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -287,8 +289,14 @@ function useReorderDrop(id: ID) {
       if (!canTake(dragged)) return;
       e.preventDefault();
       e.stopPropagation();
-      const order = reorderValue(appStore.getState().sessions, dragged!, id, placeOf(e));
-      if (order !== undefined) actions().setSessionOrder(dragged!, order);
+      const st = appStore.getState();
+      if (st.sessions[id]?.parentId === null) {
+        const patch = rootReorderPatch(st.sessions, st.messages, dragged!, id, placeOf(e));
+        for (const [sid, order] of Object.entries(patch ?? {})) actions().setSessionOrder(sid, order);
+      } else {
+        const order = reorderValue(st.sessions, dragged!, id, placeOf(e));
+        if (order !== undefined) actions().setSessionOrder(dragged!, order);
+      }
       useUi.getState().setDragSession(null);
     },
   };
@@ -384,17 +392,20 @@ function RootItem({ id, onPick }: { id: ID; onPick(): void }) {
   const [renaming, setRenaming] = useState(false);
   const closeMenu = useCallback(() => setMenu(null), []);
   const remove = useRemoveSession(id);
+  const drop = useReorderDrop(id);
   if (!s) return null;
   return (
     <div>
       <div
         data-session-row={id}
+        {...drop.props}
         onContextMenu={(e) => {
           e.preventDefault();
           setMenu({ x: e.clientX, y: e.clientY });
         }}
-        className={rowCls(active)}
+        className={cn(rowCls(active), 'relative')}
       >
+        <DropLine place={drop.place} />
         <TreeChevron open={open} show={childCount > 0} label={open ? t('session.tree.collapseBranch') : t('session.tree.expandBranch')} onToggle={() => setOpen(!open)} />
         {renaming ? (
           <div className="flex min-w-0 flex-1 items-center gap-1.5 pr-1">

@@ -11,7 +11,7 @@ import page from './page.json';
 import canvas from './canvas.json';
 import views from './views.json';
 import book from './book.json';
-import notes from './notes.json';
+import transfer from './transfer.json';
 import session from './session.json';
 import vault from './vault.json';
 import skills from './skills.json';
@@ -43,7 +43,7 @@ export default {
   canvas,
   views,
   book,
-  notes,
+  transfer,
   session,
   vault,
   skills,

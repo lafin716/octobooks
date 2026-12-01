@@ -97,15 +97,6 @@
     "attachments": "[Đính kèm] {names}",
     "splitQuestion": "Câu hỏi đã tách"
   },
-  "notes": {
-    "header": "> Ghi chú hiểu bài của octobooks · {date} · {branches} nhánh · {summaries} tóm tắt",
-    "empty": "Chưa có nhánh nào. Hãy chọn phần chưa hiểu trong câu trả lời để tạo nhánh.",
-    "path": "Đường dẫn: {path}",
-    "summary": "**Phần đã hiểu** — {summary}",
-    "noSummary": "_Chưa có tóm tắt — tóm tắt sẽ được điền khi bạn dùng [Đính kèm tóm tắt vào nhánh cha] trên một nhánh._",
-    "defaultName": "Ghi chú hiểu bài",
-    "fileTag": "ghi-chu-hieu-bai"
-  },
   "backupMarkdown": {
     "title": "# Sao lưu octobooks",
     "asOf": "Tính đến {at}. Để khôi phục, hãy dùng tệp backup JSON trong Cài đặt › Sao lưu của ứng dụng.",

@@ -97,15 +97,6 @@
     "attachments": "[Attachments] {names}",
     "splitQuestion": "Split question"
   },
-  "notes": {
-    "header": "> octobooks understanding notes · {date} · {branches} branches · {summaries} summaries",
-    "empty": "No branches yet. Select something you don't understand in an answer to make a branch.",
-    "path": "Path: {path}",
-    "summary": "**What I understood** — {summary}",
-    "noSummary": "_No summary yet. It fills in when you use [Attach summary to parent] on a branch._",
-    "defaultName": "Understanding notes",
-    "fileTag": "understanding-notes"
-  },
   "backupMarkdown": {
     "title": "# octobooks backup",
     "asOf": "As of {at}. To restore, use the backup JSON in App settings › Backup.",

@@ -72,7 +72,6 @@
     "listExpand": "Mở rộng danh sách phiên",
     "listToggleTitle": "{label} ({shortcut})",
     "mindmap": "Sơ đồ tư duy",
-    "notes": "Ghi chú học tập",
     "search": "Tìm kiếm",
     "sessionList": "Danh sách phiên",
     "sessionSearch": "Tìm kiếm phiên",
@@ -81,6 +80,7 @@
     "themeDark": "Tối",
     "themeLight": "Sáng",
     "themeSystem": "Theo hệ thống",
+    "transfer": "Xuất · Nhập",
     "vault": "Thư viện"
   }
 }

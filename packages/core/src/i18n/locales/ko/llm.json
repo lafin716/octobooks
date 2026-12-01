@@ -161,21 +161,10 @@
       "meta": "> octobooks 학습 꾸러미 · {date} · 가지 {branches}개 · 요약 {summaries}개 · 메시지 {messages}개",
       "toc": "## 목차",
       "howTitle": "## 다른 기기에서 이어서 학습하기",
-      "howImport": "octobooks 앱에서 이해 노트 › **학습 가져오기**를 누르고 이 zip 파일(또는 안의 `study.json`)을 고르세요.",
+      "howImport": "octobooks 앱에서 **내보내기 · 가져오기** › 가져오기를 누르고 이 zip 파일(또는 안의 `study.json`)을 고르세요.",
       "howMerge": "같은 학습이 이미 있으면 가지마다 더 최근에 바뀐 쪽을 남기고, 그 기기에만 있는 가지는 그대로 둡니다."
     },
-    "digest": {
-      "title": "# 학습 원문: {title}",
-      "guide": "> octobooks 학습 트리. 번호는 가지 위치(\"1.2\" = 1번 가지의 2번째 하위 가지), \"가지 친 원문\"은 학습자가 모르는 부분으로 선택한 텍스트, \"내가 이해한 것\"은 학습자가 직접 정리한 요약이다.",
-      "anchor": "가지 친 원문:",
-      "summary": "내가 이해한 것:",
-      "root": "[루트] ",
-      "branch": "[{n}] ",
-      "question": "**Q.** {body}",
-      "answer": "**A.** {body}",
-      "truncated": " …(줄임)",
-      "cutNote": "\n> 원문이 길어 답변 {count}개를 앞부분만 담았다.\n"
-    }
+    "archiveName": "octobooks-학습{count}개-"
   },
   "schedule": {
     "heading": "## 예약 요청",

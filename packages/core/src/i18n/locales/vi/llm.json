@@ -161,21 +161,10 @@
       "meta": "> Gói học octobooks · {date} · {branches} nhánh · {summaries} tóm tắt · {messages} tin nhắn",
       "toc": "## Mục lục",
       "howTitle": "## Tiếp tục học trên thiết bị khác",
-      "howImport": "Trong ứng dụng octobooks, mở Ghi chú hiểu bài › **Nhập bài học** và chọn tệp zip này (hoặc tệp `study.json` bên trong).",
+      "howImport": "Trong ứng dụng octobooks, mở **Xuất · Nhập** › Nhập rồi chọn tệp zip này (hoặc tệp `study.json` bên trong).",
       "howMerge": "Nếu bài học giống nhau đã tồn tại, mỗi nhánh sẽ giữ phiên bản được chỉnh sửa gần đây hơn, còn các nhánh chỉ có trên thiết bị này sẽ được giữ nguyên."
     },
-    "digest": {
-      "title": "# Nguồn bài học: {title}",
-      "guide": "> Cây bài học octobooks. Số thể hiện vị trí nhánh (\"1.2\" = nhánh con thứ 2 của nhánh 1). \"Đoạn gốc đã tạo nhánh\" là đoạn văn bản mà người học đã chọn vì chưa hiểu; \"Những gì tôi đã hiểu\" là bản tóm tắt do chính người học viết.",
-      "anchor": "Đoạn gốc đã tạo nhánh:",
-      "summary": "Những gì tôi đã hiểu:",
-      "root": "[Gốc] ",
-      "branch": "[{n}] ",
-      "question": "**Q.** {body}",
-      "answer": "**A.** {body}",
-      "truncated": " …(đã rút gọn)",
-      "cutNote": "\n> Nguồn quá dài nên chỉ đưa vào phần đầu của {count} câu trả lời.\n"
-    }
+    "archiveName": "octobooks-{count}-bai-hoc-"
   },
   "schedule": {
     "heading": "## Yêu cầu hẹn lịch",

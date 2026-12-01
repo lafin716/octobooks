@@ -72,7 +72,6 @@
     "listExpand": "展开会话列表",
     "listToggleTitle": "{label}（{shortcut}）",
     "mindmap": "思维导图",
-    "notes": "理解笔记",
     "search": "搜索",
     "sessionList": "会话列表",
     "sessionSearch": "搜索会话",
@@ -81,6 +80,7 @@
     "themeDark": "深色",
     "themeLight": "浅色",
     "themeSystem": "跟随系统",
+    "transfer": "导出 · 导入",
     "vault": "资料库"
   }
 }

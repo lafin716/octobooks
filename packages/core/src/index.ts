@@ -44,6 +44,7 @@ export * from './persist';
 export * from './backup';
 export * from './notes';
 export * from './study';
+export * from './transfer';
 export * from './book';
 export * from './quiz';
 export * from './skill-match';

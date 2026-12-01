@@ -4,7 +4,6 @@ import { createAppStore, type AppStore } from '../src/store';
 import { createDemoRegistry } from '../src/providers/demo';
 import { createSeed, emptyView, SEED_IDS } from '../src/seed';
 import {
-  buildStudyDigest,
   buildStudyPack,
   collectStudy,
   planStudyImport,
@@ -72,7 +71,7 @@ describe('학습 꾸러미', () => {
     expect(files.map((f) => f.path)).toContain(`${dir}/study.json`);
     expect(files.filter((f) => f.path.endsWith('.md')).length).toBe(b.sessions.length + 1);
     const readme = files.find((f) => f.path.endsWith('README.md'))!.content;
-    expect(readme).toContain('학습 가져오기');
+    expect(readme).toContain('내보내기 · 가져오기');
 
     const zip = buildStudyPack(b);
     expect(Object.keys(unzipSync(zip))).toHaveLength(files.length);
@@ -184,23 +183,5 @@ describe('스토어 importStudy', () => {
     expect(s.messages[root.id]!.some((m) => m.id === dropped.id)).toBe(false);
     expect(s.sessions[root.id]!.updatedAt).toBe(NOW);
     expect(s.sessions[leaf.id]).toBeTruthy();
-  });
-});
-
-describe('책 만들기 학습 원문', () => {
-  it('제목·번호·질문·답변을 담고 한도를 넘으면 답변을 줄인다', () => {
-    const b = seedBundle();
-    const full = buildStudyDigest(b);
-    expect(full).toContain(`# 학습 원문: ${b.title}`);
-    expect(full).toContain('**Q.**');
-    expect(full).toContain('**A.**');
-    expect(full).not.toContain('(줄임)');
-
-    const max = Math.floor(full.length / 2);
-    const short = buildStudyDigest(b, max);
-    expect(short.length).toBeLessThanOrEqual(max);
-    expect(short).toContain('(줄임)');
-    expect(short).toContain('앞부분만 담았다');
-    expect(buildStudyDigest(b, 200).length).toBeLessThanOrEqual(200);
   });
 });

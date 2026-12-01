@@ -97,15 +97,6 @@
     "attachments": "[첨부] {names}",
     "splitQuestion": "분리한 질문"
   },
-  "notes": {
-    "header": "> octobooks 이해 노트 · {date} · 가지 {branches}개 · 요약 {summaries}개",
-    "empty": "아직 가지가 없습니다. 답변에서 모르는 부분을 선택해 가지를 만들어 보세요.",
-    "path": "경로: {path}",
-    "summary": "**이해한 내용** — {summary}",
-    "noSummary": "_요약 없음 — 가지에서 [부모에 요약 붙이기]를 하면 채워집니다._",
-    "defaultName": "이해 노트",
-    "fileTag": "이해노트"
-  },
   "backupMarkdown": {
     "title": "# octobooks 백업",
     "asOf": "{at} 기준. 복원은 앱의 설정 › 백업에서 backup JSON으로 하세요.",

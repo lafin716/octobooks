@@ -5,7 +5,7 @@ import { ConfirmHost } from '../components/ConfirmDialog';
 import { Toasts } from '../components/Toasts';
 import { UpdateNotice } from '../update/UpdateNotice';
 import { TopBar } from '../components/TopBar';
-import { NotesModal } from '../notes/NotesModal';
+import { TransferModal } from '../transfer/TransferModal';
 import { VaultOverlay } from '../vault/VaultOverlay';
 import { Onboarding } from '../onboarding/Onboarding';
 import { LanguagePrompt } from '../i18n/LanguagePrompt';
@@ -74,7 +74,7 @@ export function App() {
       <SelectionMenu />
       <SearchPalette />
       <SettingsModal />
-      <NotesModal />
+      <TransferModal />
       <VaultOverlay />
       <SkillsPage />
       <PromptsPage />

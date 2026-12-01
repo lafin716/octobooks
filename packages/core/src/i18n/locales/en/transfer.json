@@ -1,0 +1,48 @@
+{
+  "importFail": {
+    "offline": "You are not connected to your PC. Import again once you are connected.",
+    "timeout": "Your PC is not responding. Try again in a moment.",
+    "conflict": "Not imported, because another study with the same id exists on the PC.",
+    "forbidden": "To overwrite an existing study, allow remote deletion in the PC settings.",
+    "invalid": "This file is too large or in the wrong format to send remotely. Import it in the PC app.",
+    "rateLimit": "Too many requests. Try again in a moment.",
+    "fallback": "Could not import on the PC."
+  },
+  "study": {
+    "loadTimeout": "Could not finish receiving conversations from the PC. Try again in a moment.",
+    "notFound": "Could not find the study.",
+    "tooBig": "The file is too large.",
+    "partAdded": "Added {count}",
+    "partUpdated": "Updated {count}",
+    "partKept": "Kept {count}",
+    "partSkipped": "Skipped while generating {count}",
+    "importFailPc": "Could not import on the PC."
+  },
+  "modal": {
+    "label": "Export · Import",
+    "close": "Close",
+    "tabExport": "Export",
+    "tabImport": "Import",
+    "exportHint": "Choose the studies and sessions to export. Picking a branch also includes the sessions above it.",
+    "emptyExport": "There is no study to export.",
+    "selectAll": "Select all",
+    "selectNone": "Clear all",
+    "picked": "{roots} studies · {count} sessions",
+    "export": "Export",
+    "exported": "Saved {count} studies as a zip. Open it on another device with [Export · Import › Import].",
+    "importHint": "Choose a zip (or study.json) exported on another device, then pick the studies and sessions to import.",
+    "pickFile": "Choose file",
+    "otherFile": "Other file",
+    "importFileLabel": "Choose a file to import",
+    "fileInfo": "{name} · {count} studies",
+    "fileSkipped": "Left out {count} studies that could not be read.",
+    "import": "Import",
+    "importedLocal": "“{title}” — {parts}",
+    "importedPc": "“{title}” — imported to the PC",
+    "importFailed": "“{title}” — {error}",
+    "importDone": "Imported {ok}/{total} studies.",
+    "open": "Open",
+    "expand": "Expand",
+    "collapse": "Collapse"
+  }
+}

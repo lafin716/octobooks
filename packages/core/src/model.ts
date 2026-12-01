@@ -203,7 +203,7 @@ export interface ViewState {
   sheetSessionIds: ID[];
 }
 
-export type Overlay = 'none' | 'search' | 'settings' | 'notes' | 'skills' | 'prompts' | 'vault' | 'schedules';
+export type Overlay = 'none' | 'search' | 'settings' | 'transfer' | 'skills' | 'prompts' | 'vault' | 'schedules';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 

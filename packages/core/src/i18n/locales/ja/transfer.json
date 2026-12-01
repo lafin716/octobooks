@@ -1,0 +1,48 @@
+{
+  "importFail": {
+    "offline": "PCと接続されていません。接続された後にもう一度取り込んでください。",
+    "timeout": "PCが応答していません。しばらくしてからもう一度お試しください。",
+    "conflict": "PCに同じidを持つ別の学習があるため、取り込みませんでした。",
+    "forbidden": "既存の学習を上書きするには、PCの設定でリモート削除を許可する必要があります。",
+    "invalid": "このファイルはリモートで送るには大きすぎるか、形式が合っていません。PCアプリで取り込んでください。",
+    "rateLimit": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+    "fallback": "PCで取り込めませんでした。"
+  },
+  "study": {
+    "loadTimeout": "PCから会話を受信しきれませんでした。しばらくしてからもう一度お試しください。",
+    "notFound": "学習が見つかりませんでした。",
+    "tooBig": "ファイルが大きすぎます。",
+    "partAdded": "追加 {count}",
+    "partUpdated": "更新 {count}",
+    "partKept": "維持 {count}",
+    "partSkipped": "生成中のためスキップ {count}",
+    "importFailPc": "PCで取り込めませんでした。"
+  },
+  "modal": {
+    "label": "エクスポート · インポート",
+    "close": "閉じる",
+    "tabExport": "エクスポート",
+    "tabImport": "インポート",
+    "exportHint": "エクスポートする学習とセッションを選んでください。枝を選ぶと、その上のセッションも一緒に含まれます。",
+    "emptyExport": "エクスポートする学習がありません。",
+    "selectAll": "すべて選択",
+    "selectNone": "すべて解除",
+    "picked": "学習 {roots}件 · セッション {count}件",
+    "export": "エクスポート",
+    "exported": "学習 {count}件をzipで保存しました。別の端末の[エクスポート · インポート › インポート]で読み込んでください。",
+    "importHint": "別の端末でエクスポートしたzip（またはstudy.json）を選ぶと、含まれる学習とセッションを選んでインポートできます。",
+    "pickFile": "ファイルを選ぶ",
+    "otherFile": "別のファイル",
+    "importFileLabel": "インポートするファイルを選択",
+    "fileInfo": "{name} · 学習 {count}件",
+    "fileSkipped": "読み込めなかった学習 {count}件を除きました。",
+    "import": "インポート",
+    "importedLocal": "「{title}」 — {parts}",
+    "importedPc": "「{title}」 — PCにインポートしました",
+    "importFailed": "「{title}」 — {error}",
+    "importDone": "学習 {ok}/{total}件をインポートしました。",
+    "open": "開く",
+    "expand": "展開",
+    "collapse": "折りたたむ"
+  }
+}

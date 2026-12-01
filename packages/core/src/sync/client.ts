@@ -787,7 +787,7 @@ export function createSyncClient(opts: SyncClientOptions): SyncClient {
 
     setSessionOrder(sessionId, order) {
       const session = get().sessions[sessionId];
-      if (!session?.parentId || !Number.isFinite(order)) return;
+      if (!session || !Number.isFinite(order)) return;
       const before = session.order;
       apply({ sessions: { ...get().sessions, [sessionId]: { ...session, order } } });
       act({ kind: 'session.order', sessionId, order }, () => {

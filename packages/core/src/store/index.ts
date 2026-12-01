@@ -1021,7 +1021,7 @@ export function createAppStore(opts: AppStoreOptions): AppStore {
       },
 
       setSessionOrder(id, order) {
-        if (!Number.isFinite(order) || !get().sessions[id]?.parentId) return;
+        if (!Number.isFinite(order) || !get().sessions[id]) return;
         patchSession(id, { order });
       },
 

@@ -33,7 +33,7 @@ function offlineMessage(): string {
   return t('canvas.import.offline');
 }
 
-/** 원격 기기: 가져올 대화를 PC에서 받아 올 때까지 기다린다 (notes/study.ts loadTree와 같은 방식) */
+/** 원격 기기: 가져올 대화를 PC에서 받아 올 때까지 기다린다 (transfer/transfer.ts loadMessages와 같은 방식) */
 export async function ensureLoaded(id: ID): Promise<void> {
   const c = syncClient;
   if (!c || c.state.getState().loaded[id]) return;

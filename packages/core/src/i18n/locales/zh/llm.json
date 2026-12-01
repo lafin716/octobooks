@@ -161,21 +161,10 @@
       "meta": "> octobooks 学习包 · {date} · 分支 {branches} 个 · 摘要 {summaries} 个 · 消息 {messages} 条",
       "toc": "## 目录",
       "howTitle": "## 在其他设备上继续学习",
-      "howImport": "在 octobooks 应用中点击 理解笔记 › **导入学习**，然后选择此 zip 文件（或其中的 `study.json`）。",
+      "howImport": "在 octobooks 应用中打开**导出 · 导入** › 导入，然后选择这个 zip 文件（或其中的 `study.json`）。",
       "howMerge": "如果已存在相同的学习内容，每个分支会保留更近修改的一方，而仅存在于该设备上的分支则保持不变。"
     },
-    "digest": {
-      "title": "# 学习原文：{title}",
-      "guide": "> octobooks 学习树。编号表示分支位置（“1.2”= 第 1 个分支的第 2 个子分支）。“分支的原文”是学习者因不了解而选中的文字；“我的理解”是学习者亲自整理的摘要。",
-      "anchor": "分支的原文：",
-      "summary": "我的理解：",
-      "root": "[根] ",
-      "branch": "[{n}] ",
-      "question": "**Q.** {body}",
-      "answer": "**A.** {body}",
-      "truncated": " …（已缩略）",
-      "cutNote": "\n> 原文较长，仅包含 {count} 个回答的前半部分。\n"
-    }
+    "archiveName": "octobooks-学习{count}个-"
   },
   "schedule": {
     "heading": "## 预约请求",

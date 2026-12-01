@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { Archive, BookOpenCheck, Menu, Monitor, Moon, Network, PanelLeftClose, PanelLeftOpen, Search, Settings2, Sun } from 'lucide-react';
+import { Archive, ArrowDownUp, Menu, Monitor, Moon, Network, PanelLeftClose, PanelLeftOpen, Search, Settings2, Sun } from 'lucide-react';
 import { actions, useApp } from '../app/store';
 import { useUi } from '../app/uiState';
 import { useBreakpoint } from '../app/useBreakpoint';
@@ -83,8 +83,8 @@ export function TopBar() {
       <IconButton label={t('components.top.vault')} title={t('components.top.vault')} onClick={() => actions().setOverlay('vault')}>
         <Archive size={18} />
       </IconButton>
-      <IconButton label={t('components.top.notes')} title={t('components.top.notes')} onClick={() => actions().setOverlay('notes')}>
-        <BookOpenCheck size={18} />
+      <IconButton label={t('components.top.transfer')} title={t('components.top.transfer')} onClick={() => actions().setOverlay('transfer')}>
+        <ArrowDownUp size={18} />
       </IconButton>
       <IconButton label={t('components.top.theme', { mode: THEME_LABEL[theme] })} title={t('components.top.theme', { mode: THEME_LABEL[theme] })} onClick={() => actions().setTheme(THEME_NEXT[theme])}>
         <ThemeIcon size={18} />

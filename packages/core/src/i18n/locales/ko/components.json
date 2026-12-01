@@ -72,7 +72,6 @@
     "listExpand": "세션 목록 펼치기",
     "listToggleTitle": "{label} ({shortcut})",
     "mindmap": "마인드맵",
-    "notes": "이해 노트",
     "search": "검색",
     "sessionList": "세션 목록",
     "sessionSearch": "세션 검색",
@@ -81,6 +80,7 @@
     "themeDark": "다크",
     "themeLight": "라이트",
     "themeSystem": "시스템",
+    "transfer": "내보내기 · 가져오기",
     "vault": "보관함"
   }
 }

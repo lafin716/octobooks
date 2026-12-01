@@ -8,6 +8,13 @@ Overall Progress: 1·2단계 완료(2026-10-09 컨펌), 3단계 Phase 1~7 전체
 > 아래 체크리스트에서 첫 번째 미완료 항목부터 이어서 진행한다.
 > 게이트 통과: 2026-10-09 사용자 "컨펌". 3단계는 질문 없이 진행(결정 → DECISIONS, 사람 조치 → BLOCKERS).
 
+## 이해 노트 제거 · 내보내기·가져오기 팝업 · 최상위 세션 순서 (2026-12-01, ADR-151·152)
+- [x] 이해 노트 모달·Markdown/Anki/요약 묶음 제거, i18n `notes` → `transfer`
+- [x] core `transfer.ts`(고르기·부분 꾸러미·여러 학습 zip 읽기/쓰기) + 테스트
+- [x] 상단 바 [내보내기 · 가져오기] 팝업: 체크 트리로 학습·세션 골라 한 번에 내보내기/가져오기 (e2e `transfer.spec.ts`)
+- [x] 좌측 패널 최상위 세션 끌어서 순서 바꾸기(core `rootReorderPatch` + 테스트)
+- [x] 검증: typecheck·lint·test·e2e, 데스크톱 재빌드·실행
+
 ## 페이지·캔버스에 바깥에서 끌어다 놓기 (2026-12-01, ADR-150)
 - [x] core `drop.ts`(`readDropData`·`externalLinkMarkdown`·`mediaMarkdown`·`isVideoSrc` 등) + 테스트, 캔버스 `video` 항목 파싱
 - [x] 페이지: 이미지·영상·파일 → 놓은 자리에 블록, 링크 → `[제목](주소)`, 글은 편집기 기본 동작. 편집기·읽기 화면에서 영상 재생

@@ -97,15 +97,6 @@
     "attachments": "[添付] {names}",
     "splitQuestion": "分けた質問"
   },
-  "notes": {
-    "header": "> octobooks 理解ノート · {date} · 枝 {branches}個 · 要約 {summaries}個",
-    "empty": "まだ枝がありません。回答の中で分からない部分を選んで、枝を作ってみてください。",
-    "path": "経路: {path}",
-    "summary": "**理解した内容** — {summary}",
-    "noSummary": "_要約なし — 枝で [親に要約を添付] を行うと、ここに入ります。_",
-    "defaultName": "理解ノート",
-    "fileTag": "理解ノート"
-  },
   "backupMarkdown": {
     "title": "# octobooks バックアップ",
     "asOf": "{at} 時点。復元は、アプリの設定 › バックアップから backup JSON を使ってください。",

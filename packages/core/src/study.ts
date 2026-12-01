@@ -13,7 +13,7 @@ import { t, type MessageKey } from './i18n';
  * 학습 꾸러미 (ADR-043). 학습 하나(루트 세션 트리)를 다른 기기로 옮기기 위한 내보내기·가져오기.
  * - zip: `<제목>/README.md`(목차) + 세션마다 Markdown 한 개 + `study.json`(가져오기 원본, 손실 없음)
  * - 가져오기는 study.json만 읽는다. Markdown은 사람·노트 앱(Obsidian 등)용
- * 순수 함수. 책으로 만들기용 학습 원문(buildStudyDigest)도 여기서 만든다.
+ * 순수 함수. 여러 학습을 한 zip에 담는 내보내기·가져오기는 transfer.ts (ADR-152).
  */
 export const STUDY_APP = 'rhymebook-study';
 export const STUDY_VERSION = 1;
@@ -23,8 +23,6 @@ export const STUDY_LIMITS = {
   remoteChars: 6_000_000,
   /** zip 안 study.json 압축 해제 한도 (zip 폭탄 차단) */
   unzipBytes: 64 * 1024 * 1024,
-  /** 책으로 만들기 학습 원문 기본 길이 */
-  digestChars: 120_000,
 } as const;
 
 export interface StudyBundle {
@@ -192,7 +190,7 @@ export interface StudyFile {
 }
 
 /** 꾸러미 → zip에 넣을 파일 목록 (README·세션 Markdown·study.json) */
-export function studyPackFiles(bundle: StudyBundle): StudyFile[] {
+export function studyPackFiles(bundle: StudyBundle, dir = safeFileName(bundle.title)): StudyFile[] {
   const nodes = studyNodes(bundle);
   const byId = new Map(nodes.map((n) => [n.session.id, n]));
   const msgs = messagesBySession(bundle);
@@ -203,7 +201,6 @@ export function studyPackFiles(bundle: StudyBundle): StudyFile[] {
     if (list) list.push(n);
     else kids.set(n.parentId, [n]);
   }
-  const dir = safeFileName(bundle.title);
   const summarized = nodes.filter((n) => n.number && n.session.summary?.trim()).length;
   const readme: string[] = [
     `# ${oneLine(bundle.title)}`,
@@ -414,55 +411,4 @@ export function planStudyImport(local: StudySource, bundle: StudyBundle, streami
     }
   }
   return plan;
-}
-
-// ── 책으로 만들기 학습 원문 ─────────────────────────────
-
-/**
- * 책으로 만들기에 첨부할 학습 원문 Markdown. 트리 순서로 가지 번호·원문(앵커)·요약·대화를 담는다.
- * maxChars를 넘으면 답변을 비례로 줄이고(앞부분 유지) 줄였다고 적는다. 질문·앵커·요약은 줄이지 않는다.
- */
-export function buildStudyDigest(bundle: StudyBundle, maxChars: number = STUDY_LIMITS.digestChars): string {
-  const nodes = studyNodes(bundle);
-  const msgs = messagesBySession(bundle);
-  const render = (answerCap: number) => {
-    let cut = 0;
-    const lines: string[] = [
-      t('llm.study.digest.title', { title: oneLine(bundle.title) }),
-      '',
-      t('llm.study.digest.guide'),
-      '',
-    ];
-    for (const n of nodes) {
-      const s = n.session;
-      lines.push(`${'#'.repeat(Math.min(6, 2 + (n.number ? n.number.split('.').length - 1 : 0)))} ${n.number ? t('llm.study.digest.branch', { n: n.number }) : t('llm.study.digest.root')}${oneLine(s.title)}`, '');
-      if (s.anchor?.text) lines.push(t('llm.study.digest.anchor'), quote(s.anchor.text.trim()), '');
-      if (s.summary?.trim()) lines.push(t('llm.study.digest.summary'), quote(s.summary.trim()), '');
-      for (const m of msgs.get(s.id) ?? []) {
-        let body = stripBranchBlock(m.content).trim();
-        if (m.role === 'assistant' && body.length > answerCap) {
-          body = `${body.slice(0, answerCap).trimEnd()}${t('llm.study.digest.truncated')}`;
-          cut++;
-        }
-        if (!body) continue;
-        lines.push(m.role === 'user' ? t('llm.study.digest.question', { body }) : t('llm.study.digest.answer', { body }), '');
-      }
-    }
-    return { text: lines.join('\n'), cut };
-  };
-  let out = render(Infinity);
-  if (out.text.length <= maxChars) return out.text;
-  const noteOf = (cut: number) => t('llm.study.digest.cutNote', { count: cut });
-  // 답변 길이 상한을 이분 탐색으로 맞춘다 (끝의 안내문 자리를 남긴다)
-  const budget = maxChars - noteOf(bundle.messages.length).length;
-  let lo = 0;
-  let hi = Math.max(0, ...bundle.messages.filter((m) => m.role === 'assistant').map((m) => m.content.length));
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2);
-    if (render(mid).text.length <= budget) lo = mid;
-    else hi = mid - 1;
-  }
-  out = render(lo);
-  const note = noteOf(out.cut);
-  return out.text.length + note.length <= maxChars ? out.text + note : out.text.slice(0, maxChars);
 }

@@ -49,8 +49,12 @@ export function reorderValue(sessions: SessionMap, id: ID, targetId: ID, place: 
   return undefined;
 }
 
+/** 루트 정렬 키: 끌어서 정한 순서, 없으면 최근에 바뀐 것이 위로 (ADR-151) */
+const rootKey = (s: Session) => s.order ?? -s.updatedAt;
+
+/** 루트 세션 목록: 끌어서 정한 순서를 따르고, 순서가 없는 루트는 최근 순으로 위에 (ADR-151) */
 export function rootSessions(sessions: SessionMap): Session[] {
-  return childrenOf(sessions, null).sort((a, b) => b.updatedAt - a.updatedAt);
+  return childrenOf(sessions, null).sort((a, b) => rootKey(a) - rootKey(b) || b.updatedAt - a.updatedAt);
 }
 
 type MessageMap = Record<ID, readonly Message[] | undefined>;
@@ -72,6 +76,37 @@ export function draftSessionIds(sessions: SessionMap, messages: MessageMap): Set
 export function listedRootSessions(sessions: SessionMap, messages: MessageMap): Session[] {
   const drafts = draftSessionIds(sessions, messages);
   return rootSessions(sessions).filter((r) => !drafts.has(r.id));
+}
+
+/**
+ * 루트 id를 목록의 target 앞·뒤로 옮길 때 저장할 order들.
+ * 아직 순서가 없는 목록 루트는 지금 보이는 자리(-updatedAt)로 굳혀 함께 돌려준다. 이후 새 루트는 맨 위에 나타난다.
+ * 루트가 아니거나 제자리면 undefined (ADR-151)
+ */
+export function rootReorderPatch(
+  sessions: SessionMap,
+  messages: MessageMap,
+  id: ID,
+  targetId: ID,
+  place: 'before' | 'after',
+): Record<ID, number> | undefined {
+  const s = sessions[id];
+  const target = sessions[targetId];
+  if (!s || !target || id === targetId || s.parentId !== null || target.parentId !== null) return undefined;
+  const listed = listedRootSessions(sessions, messages);
+  if (!listed.some((r) => r.id === id) || !listed.some((r) => r.id === targetId)) return undefined;
+  const list = listed.filter((r) => r.id !== id);
+  const at = list.findIndex((r) => r.id === targetId) + (place === 'after' ? 1 : 0);
+  if (listed.findIndex((r) => r.id === id) === at) return undefined;
+  const patch: Record<ID, number> = {};
+  for (const r of list) if (r.order === undefined) patch[r.id] = rootKey(r);
+  const prev = list[at - 1];
+  const next = list[at];
+  if (prev && next) patch[id] = (rootKey(prev) + rootKey(next)) / 2;
+  else if (prev) patch[id] = rootKey(prev) + 1;
+  else if (next) patch[id] = rootKey(next) - 1;
+  else return undefined;
+  return patch;
 }
 
 /** 다시 쓸 초안 (가장 최근에 만든 것) */
