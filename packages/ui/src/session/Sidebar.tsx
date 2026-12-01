@@ -1,6 +1,6 @@
 import { t, tx } from '../i18n';
 import { OctoMark } from '../components/OctoMark';
-import { childrenOf, listedRootSessions, type ID } from '@branch/core';
+import { childrenOf, listedRootSessions, orderedChildrenOf, reorderValue, type ID } from '@branch/core';
 import { ArrowLeftRight, ChevronRight, ChevronsDownUp, FileText, Folder, FolderOpen, GitBranch, MessageSquareText, PenLine, Plus, Settings2, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { actions, appStore, useApp, useAppShallow } from '../app/store';
@@ -253,6 +253,54 @@ function dragProps(id: ID) {
   };
 }
 
+/**
+ * 하위 항목 끌어서 순서 바꾸기 (ADR-149): 같은 부모의 다른 행 위·아래 절반에 놓으면 그 앞·뒤로 옮긴다.
+ * 끄는 중인 세션은 dragProps가 useUi.dragSessionId에 둔다
+ */
+function useReorderDrop(id: ID) {
+  const [place, setPlace] = useState<'before' | 'after' | null>(null);
+  const canTake = (dragged: ID | null) => {
+    if (!dragged || dragged === id) return false;
+    const { sessions } = appStore.getState();
+    const a = sessions[dragged];
+    return !!a?.parentId && a.parentId === sessions[id]?.parentId;
+  };
+  const placeOf = (e: DragEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.clientY < r.top + r.height / 2 ? 'before' : 'after';
+  };
+  const props = {
+    onDragOver: (e: DragEvent<HTMLElement>) => {
+      if (!canTake(useUi.getState().dragSessionId)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+      const p = placeOf(e);
+      if (p !== place) setPlace(p);
+    },
+    onDragLeave: (e: DragEvent<HTMLElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPlace(null);
+    },
+    onDrop: (e: DragEvent<HTMLElement>) => {
+      setPlace(null);
+      const dragged = useUi.getState().dragSessionId;
+      if (!canTake(dragged)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const order = reorderValue(appStore.getState().sessions, dragged!, id, placeOf(e));
+      if (order !== undefined) actions().setSessionOrder(dragged!, order);
+      useUi.getState().setDragSession(null);
+    },
+  };
+  return { props, place };
+}
+
+/** 끌어 놓을 자리 표시선 */
+function DropLine({ place }: { place: 'before' | 'after' | null }) {
+  if (!place) return null;
+  return <span aria-hidden data-drop-line={place} className={cn('pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded-full bg-accent', place === 'before' ? '-top-px' : '-bottom-px')} />;
+}
+
 /** 세션(학습·가지) 삭제: 확인 후 하위 가지까지 함께 지운다 */
 function useRemoveSession(id: ID) {
   return useCallback(async () => {
@@ -396,7 +444,7 @@ function RootItem({ id, onPick }: { id: ID; onPick(): void }) {
 
 /** 하위 목록: 부모 화살표 가운데를 지나는 세로 안내선으로 깊이를 보여 준다 */
 function BranchTree({ parentId, depth, onPick }: { parentId: ID; depth: number; onPick(): void }) {
-  const kids = useAppShallow((st) => childrenOf(st.sessions, parentId).map((c) => c.id));
+  const kids = useAppShallow((st) => orderedChildrenOf(st.sessions, parentId).map((c) => c.id));
   return (
     <ul className="ml-3 border-l border-line pl-0.5">
       {kids.map((id) => (
@@ -418,6 +466,7 @@ function BranchRow({ id, depth, onPick }: { id: ID; depth: number; onPick(): voi
   const [renaming, setRenaming] = useState(false);
   const closeMenu = useCallback(() => setMenu(null), []);
   const remove = useRemoveSession(id);
+  const drop = useReorderDrop(id);
   if (!s) return null;
   return (
     <li>
@@ -437,7 +486,8 @@ function BranchRow({ id, depth, onPick }: { id: ID; depth: number; onPick(): voi
           </div>
         </div>
       ) : (
-        <div className={rowCls(active)}>
+        <div {...drop.props} className={cn(rowCls(active), 'relative')}>
+          <DropLine place={drop.place} />
           <TreeChevron open={open} show={hasKids} label={open ? t('session.tree.collapseSub') : t('session.tree.expandSub')} onToggle={() => setOpen(!open)} />
           <button
             type="button"

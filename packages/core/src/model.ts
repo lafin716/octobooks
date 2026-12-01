@@ -33,6 +33,8 @@ export interface Session {
   knowledgeId?: string;
   /** 이 가지가 쓰는 지식베이스 목록. undefined면 부모를 따르고, []면 끈다 (ADR-113) */
   knowledgeIds?: string[];
+  /** 사이드바에서 형제 사이 순서 (작을수록 위). 없으면 createdAt을 쓴다 (ADR-149) */
+  order?: number;
   createdAt: number;
   updatedAt: number;
 }

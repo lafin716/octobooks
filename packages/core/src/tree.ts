@@ -21,6 +21,34 @@ export function childrenOf(sessions: SessionMap, parentId: ID | null): Session[]
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
+/** 사이드바 정렬 키: 끌어서 정한 순서, 없으면 만든 시각 (ADR-149) */
+const sortKey = (s: Session) => s.order ?? s.createdAt;
+
+/** 사이드바에 보이는 하위 목록 순서: 끌어서 정한 순서를 따르고, 같으면 만든 순서 */
+export function orderedChildrenOf(sessions: SessionMap, parentId: ID): Session[] {
+  return childrenOf(sessions, parentId).sort((a, b) => sortKey(a) - sortKey(b) || a.createdAt - b.createdAt);
+}
+
+/**
+ * 하위 항목 id를 같은 부모의 target 앞(before)·뒤(after)로 옮길 때 줄 새 order.
+ * 이웃 둘 사이 가운데 값을 써서 다른 형제는 건드리지 않는다. 부모가 다르거나 제자리면 undefined (ADR-149)
+ */
+export function reorderValue(sessions: SessionMap, id: ID, targetId: ID, place: 'before' | 'after'): number | undefined {
+  const s = sessions[id];
+  const target = sessions[targetId];
+  if (!s || !target || id === targetId || !s.parentId || s.parentId !== target.parentId) return undefined;
+  const list = orderedChildrenOf(sessions, s.parentId).filter((c) => c.id !== id);
+  const at = list.findIndex((c) => c.id === targetId) + (place === 'after' ? 1 : 0);
+  const prev = list[at - 1];
+  const next = list[at];
+  const cur = orderedChildrenOf(sessions, s.parentId).findIndex((c) => c.id === id);
+  if (cur === at) return undefined;
+  if (prev && next) return (sortKey(prev) + sortKey(next)) / 2;
+  if (prev) return sortKey(prev) + 1;
+  if (next) return sortKey(next) - 1;
+  return undefined;
+}
+
 export function rootSessions(sessions: SessionMap): Session[] {
   return childrenOf(sessions, null).sort((a, b) => b.updatedAt - a.updatedAt);
 }

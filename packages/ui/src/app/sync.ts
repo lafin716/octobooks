@@ -288,6 +288,7 @@ const OP_LABEL: Record<SyncOp['kind'], string> = {
   get subsession() { return t('app.sync.op.subsession'); },
   get rename() { return t('app.sync.op.rename'); },
   get 'session.agent'() { return t('app.sync.op.sessionAgent'); },
+  get 'session.order'() { return t('app.sync.op.sessionOrder'); },
   get delete() { return t('app.sync.op.delete'); },
   get 'turn.delete'() { return t('app.sync.op.turnDelete'); },
   get 'turn.split'() { return t('app.sync.op.turnSplit'); },

@@ -1,12 +1,17 @@
 # Project Progress
 
-Last Updated: 2026-11-27
+Last Updated: 2026-12-01
 Current Stage: **3단계 — 전체 개발 완료**
 Overall Progress: 1·2단계 완료(2026-10-09 컨펌), 3단계 Phase 1~7 전체 완료 + 개선 IMP-01~09 완료 (남은 항목은 사람 조치 — docs/BLOCKERS.md)
 
 > 재개 방법: 루트 `CLAUDE.md` → 이 파일 → `docs/02-ARCHITECTURE.md` → `git log`/`git status` 순으로 읽고,
 > 아래 체크리스트에서 첫 번째 미완료 항목부터 이어서 진행한다.
 > 게이트 통과: 2026-10-09 사용자 "컨펌". 3단계는 질문 없이 진행(결정 → DECISIONS, 사람 조치 → BLOCKERS).
+
+## 좌측 패널 하위 항목 끌어서 순서 바꾸기 (2026-12-01, ADR-149)
+- [x] core `Session.order`·`orderedChildrenOf`·`reorderValue` + 테스트, store·sync `setSessionOrder`/`session.order`
+- [x] 사이드바 하위 행 드래그 앤 드롭(놓을 자리 표시선)
+- [x] 검증: typecheck·lint·test, 데스크톱 재빌드·실행
 
 ## rhymehub 피드백 보내기 기능 제거 (2026-11-27, ADR-148)
 - [x] 상단 바 버튼·설정 > 일반 > 피드백·키 입력 창·SDK·`/api` 프록시·문구 제거

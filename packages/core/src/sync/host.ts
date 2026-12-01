@@ -481,6 +481,8 @@ export function createSyncHost(opts: SyncHostOptions): SyncHost {
         return has(op.sessionId) ? null : 'not-found';
       case 'session.agent':
         return has(op.sessionId) ? null : 'not-found';
+      case 'session.order':
+        return has(op.sessionId) ? null : 'not-found';
       case 'delete':
         if (!has(op.sessionId)) return 'not-found';
         return allowDelete(peerId) ? null : 'forbidden';
@@ -627,6 +629,9 @@ export function createSyncHost(opts: SyncHostOptions): SyncHost {
           return null;
         case 'rename':
           s.renameSession(op.sessionId, op.title);
+          return null;
+        case 'session.order':
+          s.setSessionOrder(op.sessionId, op.order);
           return null;
         case 'session.agent': {
           if ('providerId' in op) s.setSessionProvider(op.sessionId, op.providerId ?? undefined);

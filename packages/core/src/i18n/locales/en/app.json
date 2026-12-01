@@ -123,6 +123,7 @@
       "retry": "Requested a new answer",
       "send": "Sent a question",
       "sessionAgent": "Changed the agent or model that answers",
+      "sessionOrder": "Reordered the list",
       "sessionChild": "Created a sub-session",
       "sessionReorganize": "Requested session reorganization",
       "stop": "Stopped the answer",

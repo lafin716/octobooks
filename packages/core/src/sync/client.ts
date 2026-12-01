@@ -785,6 +785,21 @@ export function createSyncClient(opts: SyncClientOptions): SyncClient {
       return act({ kind: 'session.reorganize', sessionId, ...(skill ? { skill } : {}) });
     },
 
+    setSessionOrder(sessionId, order) {
+      const session = get().sessions[sessionId];
+      if (!session?.parentId || !Number.isFinite(order)) return;
+      const before = session.order;
+      apply({ sessions: { ...get().sessions, [sessionId]: { ...session, order } } });
+      act({ kind: 'session.order', sessionId, order }, () => {
+        const cur = get().sessions[sessionId];
+        if (!cur || cur.order !== order) return;
+        const back = { ...cur };
+        if (before === undefined) delete back.order;
+        else back.order = before;
+        apply({ sessions: { ...get().sessions, [sessionId]: back } });
+      });
+    },
+
     renameSession(sessionId, title) {
       const t = title.trim();
       const s = get();

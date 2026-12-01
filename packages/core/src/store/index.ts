@@ -242,6 +242,8 @@ export interface AppState extends AppData {
    */
   reorganizeSession(sessionId: ID, skill?: SkillRef): boolean;
   renameSession(id: ID, title: string): void;
+  /** 사이드바 형제 사이 순서 바꾸기 (ADR-149). updatedAt은 건드리지 않는다 */
+  setSessionOrder(id: ID, order: number): void;
   setSessionProvider(id: ID, providerId: ProviderId | undefined): void;
   /** 이 채팅의 모델·노력치 덮어쓰기. 값을 비우면(undefined) 연결 기본값을 따른다 */
   setSessionModel(id: ID, patch: { model?: string | undefined; effort?: string | undefined }): void;
@@ -1016,6 +1018,11 @@ export function createAppStore(opts: AppStoreOptions): AppStore {
           },
         });
         return true;
+      },
+
+      setSessionOrder(id, order) {
+        if (!Number.isFinite(order) || !get().sessions[id]?.parentId) return;
+        patchSession(id, { order });
       },
 
       renameSession(id, title) {

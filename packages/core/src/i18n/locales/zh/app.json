@@ -122,6 +122,7 @@
       "retry": "已重新请求回答",
       "send": "已发送问题",
       "sessionAgent": "已更改回答的智能体·模型",
+      "sessionOrder": "已更改列表顺序",
       "sessionChild": "已创建子会话",
       "sessionReorganize": "已请求重新整理会话",
       "stop": "已停止回答",

@@ -122,6 +122,7 @@
       "retry": "Đã yêu cầu trả lời lại",
       "send": "Đã gửi câu hỏi",
       "sessionAgent": "Đã đổi tác nhân hoặc mô hình trả lời",
+      "sessionOrder": "Đã đổi thứ tự danh sách",
       "sessionChild": "Đã tạo phiên con",
       "sessionReorganize": "Đã yêu cầu sắp xếp lại phiên",
       "stop": "Đã dừng câu trả lời",

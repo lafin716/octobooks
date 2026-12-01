@@ -41,6 +41,8 @@ export type SyncOp =
   /** 앵커 없이 직접 질문으로 만드는 하위 세션(각주, IMP-22) */
   | { kind: 'subsession'; id: ID; parentId: ID; question: string; messageId: ID }
   | { kind: 'rename'; sessionId: ID; title: string }
+  /** 사이드바 형제 사이 순서 (ADR-149) */
+  | { kind: 'session.order'; sessionId: ID; order: number }
   /**
    * 이 세션을 PC의 어느 CLI·모델·노력치로 답할지 (IMP-08). 있는 키만 바꾸고 null은 PC 기본값으로 되돌린다.
    * providerId를 바꾸면 PC 스토어가 다른 CLI의 모델·노력치 덮어쓰기를 버린다
@@ -284,6 +286,15 @@ function validateOp(op: unknown): boolean {
       typeof o.content === 'string' &&
       o.content.length <= SYNC_LIMITS.doc &&
       Object.keys(o).every((k) => ['kind', 'sessionId', 'content'].includes(k))
+    );
+  }
+  if (kind === 'session.order') {
+    return (
+      typeof o.sessionId === 'string' &&
+      SYNC_ID_RE.test(o.sessionId) &&
+      typeof o.order === 'number' &&
+      Number.isFinite(o.order) &&
+      Object.keys(o).every((k) => ['kind', 'sessionId', 'order'].includes(k))
     );
   }
   if (kind === 'rename') {
