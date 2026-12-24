@@ -1,12 +1,19 @@
 # Project Progress
 
-Last Updated: 2026-12-01
+Last Updated: 2026-12-24
 Current Stage: **3단계 — 전체 개발 완료**
 Overall Progress: 1·2단계 완료(2026-10-09 컨펌), 3단계 Phase 1~7 전체 완료 + 개선 IMP-01~09 완료 (남은 항목은 사람 조치 — docs/BLOCKERS.md)
 
 > 재개 방법: 루트 `CLAUDE.md` → 이 파일 → `docs/02-ARCHITECTURE.md` → `git log`/`git status` 순으로 읽고,
 > 아래 체크리스트에서 첫 번째 미완료 항목부터 이어서 진행한다.
 > 게이트 통과: 2026-10-09 사용자 "컨펌". 3단계는 질문 없이 진행(결정 → DECISIONS, 사람 조치 → BLOCKERS).
+
+## 앱 하나만 실행 · 버전 버튼 · 맨 위로 · 세션 헤더 정리 (2026-12-24, ADR-153·154)
+- [x] 데스크톱 앱 단일 실행: 다시 실행하면 떠 있는 창을 보여준다
+- [x] 사이드바 베타 뱃지 제거, 버전을 누르면 업데이트 확인
+- [x] 채팅·페이지 오른쪽 아래 맨 위로 버튼
+- [x] 세션 헤더 버튼 모양·순서 통일, 좁은 팝업·분할 패널에서 제목과 닫기 버튼이 잘리지 않게
+- [x] 독립 리뷰(Codex) 지적 6건(medium 4·low 2) 반영, e2e `session-chrome.spec.ts`
 
 ## 이해 노트 제거 · 내보내기·가져오기 팝업 · 최상위 세션 순서 (2026-12-01, ADR-151·152)
 - [x] 이해 노트 모달·Markdown/Anki/요약 묶음 제거, i18n `notes` → `transfer`

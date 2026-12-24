@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { actions, useApp } from '../app/store';
 import { IconButton } from '../components/Button';
+import { headerButton, HEADER_ICON } from '../components/headerButton';
 import { cn } from '../lib/cn';
 
 const AGENTS: CliId[] = ['claude-cli', 'codex-cli'];
@@ -64,14 +65,10 @@ export function RemoteAgentPicker({ sessionId, compact }: { sessionId: ID; compa
         aria-haspopup="dialog"
         title={t('chat.remote.titleAttr')}
         onClick={() => setBox((b) => (b ? null : btn.current!.getBoundingClientRect()))}
-        className={cn(
-          'inline-flex max-w-[9.5rem] shrink-0 items-center gap-1 rounded-lg border px-2 text-[12px] transition-colors',
-          compact ? 'h-7' : 'h-8',
-          agent ? 'border-accent/40 bg-accent-soft text-accent' : 'border-line bg-surface text-fg-2 hover:bg-surface-2',
-        )}
+        className={headerButton(agent ? 'accent' : 'default', 'max-w-[9.5rem]')}
       >
-        <Cpu size={13} className="shrink-0" />
-        <span className="truncate">{text}</span>
+        <Cpu size={HEADER_ICON} className="shrink-0" />
+        <span className={cn('truncate', compact && 'hidden @md/header:inline')}>{text}</span>
         <ChevronDown size={12} className="shrink-0 opacity-60" />
       </button>
       {box &&

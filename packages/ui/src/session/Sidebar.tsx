@@ -26,8 +26,8 @@ import { CalendarClock, Loader2 } from 'lucide-react';
 import { useSchedules } from '../schedules/store';
 import { scheduleText } from '../schedules/scheduleText';
 import { useSessionActivity, useTreeActivity, type ActivityState } from './unread';
+import { VersionButton } from '../update/VersionButton';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION as string | undefined;
 
 /** 세션 목록. 데스크톱(≥1024)은 고정 사이드바(접기 가능), 그 이하는 드로어 */
 export function Sidebar() {
@@ -229,7 +229,9 @@ function SidebarBody() {
         </button>
       </div>
       <ConnectionFooter />
-      <div className="flex items-center justify-between px-4 pb-3 pt-1 text-[10px] text-muted"><span>octobooks{APP_VERSION && <span className="ml-1.5 tabular-nums">v{APP_VERSION}</span>}</span><span className="rounded-full border border-line px-2 py-0.5 tracking-wider">PREVIEW BETA</span></div>
+      <div className="flex items-center px-2.5 pb-2 text-[11px] text-muted">
+        <VersionButton />
+      </div>
     </>
   );
 }

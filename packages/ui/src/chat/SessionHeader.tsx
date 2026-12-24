@@ -8,6 +8,7 @@ import { useUi } from '../app/uiState';
 import { useBreakpoint } from '../app/useBreakpoint';
 import { Badge, StatusDot } from '../components/Badge';
 import { IconButton } from '../components/Button';
+import { headerButton, HEADER_ICON } from '../components/headerButton';
 import { RemoteAgentPicker } from './RemoteAgentPicker';
 import { BookPdfButton } from '../book/BookPdfButton';
 import { KnowledgeButton } from '../knowledge/KnowledgeButton';
@@ -21,13 +22,15 @@ import { renameSession } from './PagePanel';
 export interface SessionHeaderProps {
   sessionId: ID;
   compact?: boolean;
-  /** 우측 버튼 영역 (닫기, 도킹 등) */
+  /** 이 세션의 도구 버튼 (페이지의 실행취소·정리 등) */
+  tools?: ReactNode;
+  /** 맨 오른쪽 창 제어 (전체 화면·이동·닫기 등) */
   actions?: ReactNode;
   /** 팝업 드래그 핸들용 클래스 */
   handleClassName?: string;
 }
 
-export function SessionHeader({ sessionId, compact, actions: extra, handleClassName }: SessionHeaderProps) {
+export function SessionHeader({ sessionId, compact, tools, actions: extra, handleClassName }: SessionHeaderProps) {
   const session = useApp((s) => s.sessions[sessionId]);
   const sessions = useApp((s) => s.sessions);
   const crumbs = useMemo(
@@ -70,7 +73,7 @@ export function SessionHeader({ sessionId, compact, actions: extra, handleClassN
     : quoteCollapsed ? t('chat.session.expandSummaryButton') : t('chat.session.collapseSummaryButton');
 
   return (
-    <header className={cn('shrink-0 border-b border-line bg-surface', compact ? 'px-3 pt-2 pb-2' : 'px-4 pt-3 pb-3 md:px-6')}>
+    <header className={cn('@container/header shrink-0 border-b border-line bg-surface', compact ? 'px-3 pt-2 pb-2' : 'px-4 pt-3 pb-3 md:px-6')}>
       {isBranch && crumbs.length > 0 && (
         <nav aria-label={t('chat.session.pathLabel')} className={cn('mb-1 flex min-w-0 items-center gap-0.5 text-[12px] text-muted', handleClassName)}>
           {crumbs.slice(0, -1).map((c, i) => (
@@ -91,9 +94,10 @@ export function SessionHeader({ sessionId, compact, actions: extra, handleClassN
           ))}
         </nav>
       )}
-      <div className={cn('flex min-w-0 items-center gap-2', handleClassName)}>
+      {/* 좁은 패널: 글자를 숨기고, 그래도 제목 자리가 모자라면 버튼 줄이 아래로 내려간다 (ADR-154) */}
+      <div className={cn('flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1', handleClassName)}>
         {page && renaming ? (
-          <div className="min-w-0 flex-1">
+          <div className="min-w-20 flex-1">
             <RenameInput
               value={session.title}
               className={compact ? 'text-[15px]' : 'h-8 text-[17px] font-semibold'}
@@ -104,48 +108,46 @@ export function SessionHeader({ sessionId, compact, actions: extra, handleClassN
             />
           </div>
         ) : page ? (
-          <h1 className={cn('min-w-0 flex-1 truncate font-semibold text-fg', compact ? 'text-[15px]' : 'text-[17px]')}>
+          <h1 className={cn('min-w-20 flex-1 truncate font-semibold text-fg', compact ? 'text-[15px]' : 'text-[17px]')}>
             <button type="button" title={t('chat.session.renameTitle')} data-page-title="" onClick={() => setRenaming(true)} className="max-w-full truncate rounded px-0.5 text-left hover:bg-surface-2">
               {session.title}
             </button>
           </h1>
         ) : (
-          <h1 className={cn('min-w-0 flex-1 truncate font-semibold text-fg', compact ? 'text-[15px]' : 'text-[17px]')}>
+          <h1 className={cn('min-w-20 flex-1 truncate font-semibold text-fg', compact ? 'text-[15px]' : 'text-[17px]')}>
             {session.title}
           </h1>
         )}
         {session.summary && (
-          <Badge tone="anchor" className="hidden sm:inline-flex">
-            <Sparkles size={11} /> {t('chat.session.summarized')}
-          </Badge>
+          <span className={cn('hidden', compact ? '@md/header:inline-flex' : 'sm:inline-flex')}>
+            <Badge tone="anchor">
+              <Sparkles size={11} /> {t('chat.session.summarized')}
+            </Badge>
+          </span>
         )}
-        {!page && <BookPdfButton sessionId={sessionId} compact={compact} />}
-        {!page && <KnowledgeButton sessionId={sessionId} compact={compact} />}
-        {!remoteMode && !page && <ProviderSelect sessionId={sessionId} compact={compact} />}
-        {!remoteMode && <NavRestoreButton />}
-        {collapsible && (
-          <button
-            type="button"
-            onClick={toggleQuote}
-            aria-expanded={!quoteCollapsed}
-            aria-label={foldLabel}
-            title={foldLabel}
-            className={cn(
-              'inline-flex shrink-0 items-center gap-0.5 rounded-lg border px-1.5 transition-colors',
-              compact ? 'h-7' : 'h-8',
-              quoteCollapsed
-                ? 'border-line text-fg-2 hover:bg-surface-2 hover:text-fg'
-                : 'border-anchor-line/40 bg-anchor/50 text-anchor-line hover:bg-anchor',
-            )}
-          >
-            {ex && <Quote size={13} />}
-            {quoteCollapsed ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
-          </button>
-        )}
-        {remoteMode && !page && <RemoteAgentPicker sessionId={sessionId} compact={compact} />}
-        {remoteMode && <NavRestoreButton />}
-        <SessionSettingsMenu sessionId={sessionId} page={page} />
-        {extra}
+        {/* 순서: 이 세션의 도구 | 보기·설정 · 창 제어. 모두 높이 32px·테두리 없음·아이콘 16px (ADR-154) */}
+        <div data-header-actions="" className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-0.5">
+          {!page && <BookPdfButton sessionId={sessionId} compact={compact} />}
+          {!page && <KnowledgeButton sessionId={sessionId} compact={compact} />}
+          {!page && (remoteMode ? <RemoteAgentPicker sessionId={sessionId} compact={compact} /> : <ProviderSelect sessionId={sessionId} compact={compact} />)}
+          {tools}
+          {(!page || tools) && <span aria-hidden className={cn('mx-1 hidden h-4 w-px shrink-0 bg-line', compact ? '@md/header:block' : 'sm:block')} />}
+          {collapsible && (
+            <button
+              type="button"
+              aria-label={foldLabel}
+              title={foldLabel}
+              aria-expanded={!quoteCollapsed}
+              onClick={toggleQuote}
+              className={headerButton(quoteCollapsed ? 'default' : 'anchor')}
+            >
+              {ex ? <Quote size={HEADER_ICON} /> : quoteCollapsed ? <ChevronDown size={HEADER_ICON} /> : <ChevronUp size={HEADER_ICON} />}
+            </button>
+          )}
+          <NavRestoreButton />
+          <SessionSettingsMenu sessionId={sessionId} page={page} />
+          {extra}
+        </div>
       </div>
       {ex && !quoteCollapsed && (
         <div
@@ -195,7 +197,7 @@ function NavRestoreButton() {
   if (!hidden) return null;
   return (
     <IconButton size="sm" label={t('chat.session.showNav')} data-nav-restore="" onClick={() => setNavDock({ hidden: false })}>
-      <Compass size={15} />
+      <Compass size={HEADER_ICON} />
     </IconButton>
   );
 }
@@ -208,14 +210,12 @@ function ProviderSelect({ sessionId, compact }: { sessionId: ID; compact?: boole
   const tone = statusTone(connections[eff]);
   return (
     <label
-      className={cn(
-        'relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 text-[12px] text-fg-2 hover:bg-surface-2',
-        compact ? 'h-7' : 'h-8',
-      )}
+      className={headerButton('default', 'relative focus-within:ring-2 focus-within:ring-accent/40')}
       title={t('chat.session.providerTitle')}
     >
       <StatusDot tone={tone} />
-      <span className={cn('max-w-[7.5rem] truncate', compact && 'hidden sm:inline')}>{providerLabel(eff)}</span>
+      <span className={cn('max-w-[7.5rem] truncate', compact && 'hidden @md/header:inline')}>{providerLabel(eff)}</span>
+      <ChevronDown size={12} className="shrink-0 opacity-60" />
       <select
         aria-label={t('chat.session.providerSelect')}
         value={own ?? ''}

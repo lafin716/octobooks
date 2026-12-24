@@ -127,7 +127,7 @@ export function PaneMoveButton({ sessionId }: { sessionId: ID }) {
         onDragEnd={() => useUi.getState().setDragSession(null)}
         className="cursor-grab active:cursor-grabbing"
       >
-        <Move size={15} />
+        <Move size={16} />
       </IconButton>
       {near && (
         <FloatingMenu anchor={btn} label={t('views.split.move.label')} width={168} height={5 * 36 + 17} onClose={close}>

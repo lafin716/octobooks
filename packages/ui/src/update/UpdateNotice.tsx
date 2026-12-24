@@ -1,4 +1,4 @@
-import type { UpdateErrorKind, UpdateState } from '@branch/core';
+import type { UpdateErrorKind, UpdateModeReason, UpdateState } from '@branch/core';
 import { Download, ExternalLink, RefreshCw, RotateCw, Sparkles, TriangleAlert, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button, IconButton } from '../components/Button';
@@ -21,6 +21,24 @@ export function updateErrorText(kind: UpdateErrorKind): string {
       return t('update.errors.disk');
     default:
       return t('update.errors.unknown');
+  }
+}
+
+/** 자동 업데이트를 쓰지 않거나 알림만 하는 이유 */
+export function updateReasonText(r: UpdateModeReason | undefined): string {
+  switch (r) {
+    case 'dev':
+      return t('update.settings.reason.dev');
+    case 'env-disabled':
+      return t('update.settings.reason.envDisabled');
+    case 'mac-unsigned':
+      return t('update.settings.reason.macUnsigned');
+    case 'linux-package':
+      return t('update.settings.reason.linuxPackage');
+    case 'portable':
+      return t('update.settings.reason.portable');
+    default:
+      return t('update.settings.reason.unsupportedPlatform');
   }
 }
 

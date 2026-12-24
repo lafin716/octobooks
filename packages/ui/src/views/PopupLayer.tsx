@@ -46,9 +46,9 @@ function PopupItem({ popup }: { popup: PopupWindow }) {
           variant="popup"
           handleClassName="popup-handle cursor-grab active:cursor-grabbing"
           headerActions={
-            <span className="flex shrink-0 items-center">
+            <span className="flex shrink-0 items-center gap-0.5">
               <IconButton size="sm" label={t('views.popup.dock')} onClick={() => actions().dockPopup(popup.id)}>
-                <Columns2 size={15} />
+                <Columns2 size={16} />
               </IconButton>
               <IconButton
                 size="sm"
@@ -58,7 +58,7 @@ function PopupItem({ popup }: { popup: PopupWindow }) {
                   actions().openSession(popup.sessionId, 'main');
                 }}
               >
-                <Maximize2 size={15} />
+                <Maximize2 size={16} />
               </IconButton>
               <IconButton size="sm" label={t('common.close')} onClick={() => actions().closePopup(popup.id)}>
                 <X size={16} />

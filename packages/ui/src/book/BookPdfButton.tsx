@@ -1,9 +1,9 @@
 import { isBookSession, type ID } from '@branch/core';
 import { BookDown, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { headerButton, HEADER_ICON } from '../components/headerButton';
 import { useApp } from '../app/store';
 import { pushNotice } from '../app/sync';
-import { cn } from '../lib/cn';
 import { exportBookPdf } from './exportBook';
 import { t } from '../i18n';
 
@@ -32,13 +32,10 @@ export function BookPdfButton({ sessionId, compact }: { sessionId: ID; compact?:
       disabled={busy || streaming}
       aria-label={t('book.pdf.save')}
       title={streaming ? t('book.pdf.waitTitle') : t('book.pdf.saveTitle')}
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 text-[12.5px] font-medium text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-40',
-        compact ? 'h-7' : 'h-8',
-      )}
+      className={headerButton()}
     >
-      {busy ? <Loader2 size={14} className="animate-spin" /> : <BookDown size={14} />}
-      <span className="hidden sm:inline">{t('book.pdf.label')}</span>
+      {busy ? <Loader2 size={HEADER_ICON} className="animate-spin" /> : <BookDown size={HEADER_ICON} />}
+      <span className={compact ? 'hidden' : 'hidden sm:inline'}>{t('book.pdf.label')}</span>
     </button>
   );
 }

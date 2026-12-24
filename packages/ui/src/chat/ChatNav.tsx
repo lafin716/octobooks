@@ -11,6 +11,7 @@ import { isMac } from '../lib/platform';
 import { snapDock } from './navDock';
 import { openBranch } from './open';
 import { removeTurn } from './turnDelete';
+import { ScrollTopButton } from './ScrollTopButton';
 
 export interface ChatNavProps {
   sessionId: ID;
@@ -19,6 +20,8 @@ export interface ChatNavProps {
   keyboard?: boolean;
   /** 레일(우측 눈금)을 보여줄 패널인지 (팝업·시트는 좁아서 숨김) */
   rail?: boolean;
+  /** [맨 위로]를 눌렀을 때 (바닥 따라가기 해제) */
+  onScrollTop?: () => void;
 }
 
 /** 질문 상단을 스크롤 영역 위에서 이만큼 띄워 맞춘다 */
@@ -40,7 +43,7 @@ function topOf(root: HTMLElement, el: HTMLElement) {
 }
 
 /** 세션 대화 내비게이션: 질문 목차, 우측 레일, 이전/다음 질문 이동 */
-export function ChatNav({ sessionId, scrollRef, keyboard = false, rail = true }: ChatNavProps) {
+export function ChatNav({ sessionId, scrollRef, keyboard = false, rail = true, onScrollTop }: ChatNavProps) {
   const messages = useApp((s) => s.messages[sessionId]);
   const sessions = useApp((s) => s.sessions);
   const busy = useApp((s) => !!s.streaming[sessionId]);
@@ -51,6 +54,7 @@ export function ChatNav({ sessionId, scrollRef, keyboard = false, rail = true }:
   const lockUntil = useRef(0);
   /** 버튼으로 이동한 질문. 바닥 근처라 질문을 맨 위로 올릴 수 없어도 사용자가 직접 스크롤하기 전까지 유지 */
   const pin = useRef<{ index: number; top: number | null } | null>(null);
+  const settleTimer = useRef(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -155,7 +159,8 @@ export function ChatNav({ sessionId, scrollRef, keyboard = false, rail = true }:
       root.scrollTo({ top: Math.max(0, topOf(root, el) - TOP_GAP), behavior: reduce ? 'auto' : 'smooth' });
       lockUntil.current = Date.now() + 700;
       pin.current = { index: i, top: null };
-      window.setTimeout(() => {
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => {
         if (pin.current?.index === i) pin.current.top = root.scrollTop;
         measure();
       }, 720);
@@ -300,12 +305,28 @@ export function ChatNav({ sessionId, scrollRef, keyboard = false, rail = true }:
   };
 
   const showTurns = showTurnsEarly;
-  if (!visible) return null;
 
   const alt = isMac ? '⌥' : 'Alt+';
   const btnSize = mobile ? 'md' : 'sm';
   // PC: 넓은 패널의 우측 레일(@3xl)과 겹치지 않게 오른쪽 여백을 넓힌다
   const withRail = rail && !mobile && turns.length >= 2;
+  const scrollTop = (
+    <ScrollTopButton
+      scrollRef={scrollRef}
+      dock={visible && !dock.hidden && dock.side === 'right' ? { w: tbSize.w, h: tbSize.h, y: dock.y } : null}
+      responding={busy}
+      onJump={() => {
+        // 직전 질문 이동의 고정을 풀어 현재 질문이 스크롤을 따라가게 한다
+        window.clearTimeout(settleTimer.current);
+        lockUntil.current = 0;
+        pin.current = null;
+        onScrollTop?.();
+      }}
+      className={cn(withRail && '@3xl:right-10')}
+    />
+  );
+  if (!visible) return scrollTop;
+
   const dockStyle: CSSProperties = drag
     ? { left: drag.x, top: drag.y }
     : {
@@ -317,6 +338,7 @@ export function ChatNav({ sessionId, scrollRef, keyboard = false, rail = true }:
   return (
     <>
       {rail && !mobile && turns.length >= 2 && <TurnRail turns={turns} active={nav.active} onJump={jump} />}
+      {scrollTop}
 
       {dock.hidden ? null : (
       <div

@@ -50,12 +50,12 @@ export function SheetStack() {
           variant="sheet"
           className="min-h-0 flex-1"
           headerActions={
-            <span className="flex shrink-0 items-center">
+            <span className="flex shrink-0 items-center gap-0.5">
               <IconButton size="sm" label={t('views.sheet.fullScreen')} onClick={() => actions().openSession(top, 'main')}>
-                <Maximize2 size={15} />
+                <Maximize2 size={16} />
               </IconButton>
               <IconButton size="sm" label={t('views.sheet.close')} onClick={() => actions().closeSheet()}>
-                <ChevronDown size={18} />
+                <ChevronDown size={16} />
               </IconButton>
             </span>
           }

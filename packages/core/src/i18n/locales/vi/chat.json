@@ -41,6 +41,7 @@
   },
   "nav": {
     "navigateQuestions": "Di chuyển giữa các câu hỏi",
+    "scrollTop": "Lên đầu trang",
     "handle": "Tay cầm điều hướng (kéo để di chuyển, nhấn để mở menu)",
     "hide": "Ẩn",
     "pageBranches": "{count} nhánh trên trang này",

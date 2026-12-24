@@ -20,6 +20,8 @@ export interface ChatPanelProps {
   variant?: PanelVariant;
   headerActions?: ReactNode;
   handleClassName?: string;
+  /** 본문은 그대로 두고 헤더만 좁은 패널 규칙을 따른다 (모바일 분할 탭) */
+  compactHeader?: boolean;
   className?: string;
 }
 
@@ -31,7 +33,7 @@ export function ChatPanel(props: ChatPanelProps) {
   return <ConversationPanel {...props} />;
 }
 
-function ConversationPanel({ sessionId, variant = 'main', headerActions, handleClassName, className }: ChatPanelProps) {
+function ConversationPanel({ sessionId, variant = 'main', headerActions, handleClassName, compactHeader, className }: ChatPanelProps) {
   const contentMax = useContentMax();
   const exists = useApp((s) => !!s.sessions[sessionId]);
   const count = useApp((s) => s.messages[sessionId]?.length ?? 0);
@@ -77,8 +79,9 @@ function ConversationPanel({ sessionId, variant = 'main', headerActions, handleC
       data-panel={variant}
       aria-label={t('chat.panel.label')}
     >
-      <SessionHeader sessionId={sessionId} compact={compact} actions={headerActions} handleClassName={handleClassName} />
+      <SessionHeader sessionId={sessionId} compact={compact || compactHeader} actions={headerActions} handleClassName={handleClassName} />
       <div className="@container relative min-h-0 flex-1">
+        {/* 아래 여백은 마지막 줄이 [맨 위로] 버튼에 가리지 않을 만큼 둔다 */}
         <div
         ref={scrollRef}
         data-scroll=""
@@ -86,7 +89,7 @@ function ConversationPanel({ sessionId, variant = 'main', headerActions, handleC
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
         }}
-        className={cn('scroll-thin h-full overflow-y-auto overscroll-contain', compact ? 'px-3.5 py-4' : 'px-4 py-6 md:px-6')}
+        className={cn('scroll-thin h-full overflow-y-auto overscroll-contain', compact ? 'px-3.5 pt-4 pb-16' : 'px-4 pt-6 pb-16 md:px-6')}
         >
           <div className={cn('mx-auto', contentMax)}>
             {count === 0 ? <EmptyChat sessionId={sessionId} compact={compact} /> : <MessageList sessionId={sessionId} />}
@@ -120,6 +123,9 @@ function ConversationPanel({ sessionId, variant = 'main', headerActions, handleC
           scrollRef={scrollRef}
           keyboard={variant === 'main'}
           rail={variant === 'main' || variant === 'pane'}
+          onScrollTop={() => {
+            stick.current = false;
+          }}
         />
       </div>
       <SummaryDraftPanel sessionId={sessionId} compact={compact} />

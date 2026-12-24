@@ -115,7 +115,7 @@ function SplitTabs({ ids, focused }: { ids: ID[]; focused: number }) {
           </div>
         ))}
       </div>
-      {current && <ChatPanel key={current} sessionId={current} variant="main" className="min-h-0 flex-1" />}
+      {current && <ChatPanel key={current} sessionId={current} variant="main" compactHeader className="min-h-0 flex-1" />}
     </div>
   );
 }

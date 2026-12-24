@@ -41,6 +41,7 @@
   },
   "nav": {
     "navigateQuestions": "질문 이동",
+    "scrollTop": "맨 위로",
     "handle": "내비게이션 핸들 (끌어서 옮기기, 눌러서 메뉴)",
     "hide": "숨기기",
     "pageBranches": "이 페이지의 가지 {count}개",

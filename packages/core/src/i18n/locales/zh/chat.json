@@ -41,6 +41,7 @@
   },
   "nav": {
     "navigateQuestions": "问题导航",
+    "scrollTop": "回到顶部",
     "handle": "导航手柄（拖动移动，点击打开菜单）",
     "hide": "隐藏",
     "pageBranches": "本页有 {count} 个分支",

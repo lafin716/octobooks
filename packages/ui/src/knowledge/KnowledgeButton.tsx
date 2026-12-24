@@ -3,6 +3,7 @@ import { remoteMode } from '../app/capabilities';
 import { cn } from '../lib/cn';
 import { Library } from 'lucide-react';
 import { useState } from 'react';
+import { headerButton, HEADER_ICON } from '../components/headerButton';
 import type { ID } from '@branch/core';
 import { knowledgeApi } from './api';
 import { KnowledgeDialog } from './KnowledgeDialog';
@@ -30,14 +31,11 @@ export function KnowledgeButton({ sessionId, compact }: { sessionId: ID; compact
         data-inherited={linked && inherited ? '' : undefined}
         data-all={all ? '' : undefined}
         onClick={() => setOpen(true)}
-        className={cn(
-          'relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg',
-          compact ? 'h-7' : 'h-8',
-        )}
+        className={headerButton('default', 'relative')}
       >
-        <Library size={14} />
+        <Library size={HEADER_ICON} />
         <span className={cn(compact ? 'hidden' : 'hidden sm:inline')}>{t('knowledge.button.label')}</span>
-        {linked && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-accent ring-2 ring-surface" />}
+        {linked && <span aria-hidden className="absolute top-1 left-5 size-2 rounded-full bg-accent ring-2 ring-surface" />}
       </button>
       <KnowledgeDialog open={open} onClose={() => setOpen(false)} sessionId={sessionId} />
     </>

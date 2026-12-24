@@ -1,28 +1,11 @@
-import type { UpdateModeReason, UpdateState } from '@branch/core';
+import type { UpdateState } from '@branch/core';
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../components/Button';
 import { t } from '../i18n';
-import { updateErrorText } from '../update/UpdateNotice';
+import { updateErrorText, updateReasonText } from '../update/UpdateNotice';
 import { updateActions, useUpdateState } from '../update/updateStore';
 import { Section } from './controls';
-
-function reasonText(r: UpdateModeReason): string {
-  switch (r) {
-    case 'dev':
-      return t('update.settings.reason.dev');
-    case 'env-disabled':
-      return t('update.settings.reason.envDisabled');
-    case 'mac-unsigned':
-      return t('update.settings.reason.macUnsigned');
-    case 'linux-package':
-      return t('update.settings.reason.linuxPackage');
-    case 'portable':
-      return t('update.settings.reason.portable');
-    default:
-      return t('update.settings.reason.unsupportedPlatform');
-  }
-}
 
 function statusText(s: UpdateState): string | null {
   switch (s.status) {
@@ -94,7 +77,7 @@ export function UpdateSettings() {
           )}
         </div>
         <p className="mt-2 text-[12px] text-muted">
-          {state.modeReason ? reasonText(state.modeReason) : state.mode === 'auto' ? t('update.settings.modeAuto') : t('update.settings.modeManual')}
+          {state.modeReason ? updateReasonText(state.modeReason) : state.mode === 'auto' ? t('update.settings.modeAuto') : t('update.settings.modeManual')}
           {state.mode === 'manual' && state.modeReason ? ` ${t('update.settings.modeManual')}` : ''}
         </p>
         {state.lastCheckedAt && !disabled ? (

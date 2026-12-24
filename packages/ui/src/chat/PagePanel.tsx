@@ -15,17 +15,17 @@ import { undo, redo } from '@codemirror/commands';
 import type { EditorView } from '@codemirror/view';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { actions, appStore, useApp } from '../app/store';
-import { Button } from '../components/Button';
 import { IconButton } from '../components/Button';
+import { headerButton, HEADER_ICON } from '../components/headerButton';
 import { PanelFullToggle } from '../components/PanelFullToggle';
 import { cn } from '../lib/cn';
 import { useContentMax } from './SessionSettingsMenu';
-import { useBreakpoint } from '../app/useBreakpoint';
 import type { PanelVariant } from './ChatPanel';
 import { AnnotationPopover } from './AnnotationPopover';
 import { FootnoteList } from './Footnotes';
 import { PageEditor } from './PageEditor';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { ScrollTopButton } from './ScrollTopButton';
 import { SessionHeader } from './SessionHeader';
 import { BranchChips, SummaryCard } from './SummaryCard';
 import { usePageAi } from './usePageAi';
@@ -66,7 +66,6 @@ export function PagePanel({ sessionId, variant = 'main', headerActions, handleCl
   const sessions = useApp((s) => s.sessions);
   const compact = variant !== 'main';
   /** 좁은 화면 — 제목 바 버튼은 아이콘만 */
-  const narrow = useBreakpoint() === 'mobile';
   const content = doc?.content ?? '';
   const [draft, setDraft] = useState(content);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -75,6 +74,7 @@ export function PagePanel({ sessionId, variant = 'main', headerActions, handleCl
 
   // 편집기 인스턴스 및 상태
   const editorRef = useRef<EditorView | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState<{ undo: number; redo: number }>({ undo: 0, redo: 0 });
 
   // 설정 창
@@ -196,9 +196,9 @@ export function PagePanel({ sessionId, variant = 'main', headerActions, handleCl
         sessionId={sessionId}
         compact={compact}
         handleClassName={handleClassName}
-        actions={
+        tools={
           <>
-            {/* 되돌리기·다시 실행·설정은 제목 바에 (ADR-095). 누를 때 편집기 포커스를 뺏지 않는다 — 모바일 키보드가 그대로 */}
+            {/* 되돌리기·다시 실행·설정은 제목 바에 (ADR-095, ADR-154). 누를 때 편집기 포커스를 뺏지 않는다 — 모바일 키보드가 그대로 */}
             <IconButton
               label={t('page.panel.undo')}
               size="sm"
@@ -225,27 +225,32 @@ export function PagePanel({ sessionId, variant = 'main', headerActions, handleCl
             >
               <Redo2 size={16} />
             </IconButton>
-            <IconButton label={t('page.panel.settings')} size="sm" onClick={() => setSettingsOpen(true)} data-page-settings-open="">
-              <Settings size={16} />
-            </IconButton>
             {ai.busy === 'organize' ? (
-              <Button size="sm" variant="soft" icon={<Square size={13} />} data-page-ai-stop="" onClick={ai.stop} title={t('page.panel.stopOrganize')}>
-                {t('page.panel.organizing')}
-              </Button>
+              <button type="button" className={headerButton('accent')} data-page-ai-stop="" onClick={ai.stop} title={t('page.panel.stopOrganize')} aria-label={`${t('page.panel.organizing')} ${t('page.panel.stopOrganize')}`}>
+                <Square size={HEADER_ICON} />
+                <span className="hidden @md/header:inline">{t('page.panel.organizing')}</span>
+              </button>
             ) : (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Sparkles size={14} />}
+              <button
+                type="button"
+                className={headerButton()}
                 data-page-ai-organize=""
                 disabled={!!ai.busy || !draft.trim()}
                 onClick={() => void organize()}
                 title={t('page.panel.organizeTitle')}
                 aria-label={t('page.panel.organize')}
               >
-                {narrow ? null : compact ? t('page.panel.organizeCompact') : t('page.panel.organize')}
-              </Button>
+                <Sparkles size={HEADER_ICON} />
+                <span className="hidden @md/header:inline">{compact ? t('page.panel.organizeCompact') : t('page.panel.organize')}</span>
+              </button>
             )}
+            <IconButton label={t('page.panel.settings')} size="sm" onClick={() => setSettingsOpen(true)} data-page-settings-open="">
+              <Settings size={16} />
+            </IconButton>
+          </>
+        }
+        actions={
+          <>
             {variant === 'main' && <PanelFullToggle />}
             {headerActions}
           </>
@@ -259,55 +264,61 @@ export function PagePanel({ sessionId, variant = 'main', headerActions, handleCl
           </button>
         </div>
       )}
-      <div
-        data-scroll=""
-        aria-busy={ai.busy === 'organize'}
-        className={cn(
-          'scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain',
-          compact ? 'px-3.5 py-4' : 'px-4 py-6 md:px-6',
-          ai.busy === 'organize' && 'pointer-events-none animate-pulse opacity-60',
-        )}
-      >
-        <div className={cn('relative mx-auto', contentMax)}>
-          {/* 편집기가 그리다 예외를 내도 화면 전체가 비지 않게 */}
-          <ErrorBoundary key={sessionId} name="page-editor">
-            <PageEditor
-              sessionId={sessionId}
-              initial={draft}
-              content={content}
-              hasPending={hasPending}
-              onChange={onChange}
-              onBlur={flush}
-              messageId={doc?.id}
-              branches={branches}
-              annotations={annotations}
-              onNote={(a, rect) => setNoteOpen({ id: a.id, rect })}
-              locked={!!ai.busy}
-              filling={ai.busy === 'fill'}
-              onFill={fill}
-              onStopFill={ai.stop}
-              onView={(view: EditorView | null) => {
-                editorRef.current = view;
-              }}
-              onHistory={(h: { undo: number; redo: number }) => {
-                setHistory(h);
-              }}
-              emoji={emoji}
-            />
-          </ErrorBoundary>
-          {(summaries.length > 0 || branches.length > 0 || notes.length > 0) && (
-            <div className="mt-6 space-y-3">
-              {summaries.map((b) => (
-                <SummaryCard key={b.id} session={b} />
-              ))}
-              <BranchChips branches={branches} unlocated={unlocated} />
-              <FootnoteList notes={notes} />
-            </div>
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={scrollRef}
+          data-scroll=""
+          aria-busy={ai.busy === 'organize'}
+          className={cn(
+            'scroll-thin h-full overflow-y-auto overscroll-contain',
+            // 아래 여백은 마지막 줄이 [맨 위로] 버튼에 가리지 않을 만큼 둔다
+            compact ? 'px-3.5 pt-4 pb-16' : 'px-4 pt-6 pb-16 md:px-6',
+            ai.busy === 'organize' && 'pointer-events-none animate-pulse opacity-60',
           )}
-          {noteOpen && allAnnotations[noteOpen.id] && (
-            <AnnotationPopover annotation={allAnnotations[noteOpen.id]!} rect={noteOpen.rect} onClose={() => setNoteOpen(null)} />
-          )}
+        >
+          <div className={cn('relative mx-auto', contentMax)}>
+            {/* 편집기가 그리다 예외를 내도 화면 전체가 비지 않게 */}
+            <ErrorBoundary key={sessionId} name="page-editor">
+              <PageEditor
+                sessionId={sessionId}
+                initial={draft}
+                content={content}
+                hasPending={hasPending}
+                onChange={onChange}
+                onBlur={flush}
+                messageId={doc?.id}
+                branches={branches}
+                annotations={annotations}
+                onNote={(a, rect) => setNoteOpen({ id: a.id, rect })}
+                locked={!!ai.busy}
+                filling={ai.busy === 'fill'}
+                onFill={fill}
+                onStopFill={ai.stop}
+                onView={(view: EditorView | null) => {
+                  editorRef.current = view;
+                }}
+                onHistory={(h: { undo: number; redo: number }) => {
+                  setHistory(h);
+                }}
+                emoji={emoji}
+              />
+            </ErrorBoundary>
+            {(summaries.length > 0 || branches.length > 0 || notes.length > 0) && (
+              <div className="mt-6 space-y-3">
+                {summaries.map((b) => (
+                  <SummaryCard key={b.id} session={b} />
+                ))}
+                <BranchChips branches={branches} unlocated={unlocated} />
+                <FootnoteList notes={notes} />
+              </div>
+            )}
+            {noteOpen && allAnnotations[noteOpen.id] && (
+              <AnnotationPopover annotation={allAnnotations[noteOpen.id]!} rect={noteOpen.rect} onClose={() => setNoteOpen(null)} />
+            )}
+          </div>
         </div>
+        {/* 긴 글은 편집기가 줄 높이를 다시 재며 부드러운 스크롤을 끊으므로 바로 옮긴다 */}
+        <ScrollTopButton scrollRef={scrollRef} instant />
       </div>
 
       <PageSettings

@@ -41,6 +41,7 @@
   },
   "nav": {
     "navigateQuestions": "Question navigation",
+    "scrollTop": "Scroll to top",
     "handle": "Navigation handle (drag to move, tap for menu)",
     "hide": "Hide",
     "pageBranches": "{count} branches on this page",

@@ -68,7 +68,7 @@ export function SessionSettingsMenu({ sessionId, page }: { sessionId: ID; page: 
         onClick={() => setOpen(!open)}
         active={open}
       >
-        <Settings2 size={15} />
+        <Settings2 size={16} />
       </IconButton>
       {open && (
         <div role="menu" aria-label={t('chat.session.settings')} className="animate-pop-in absolute top-full right-0 z-30 mt-1.5 w-60 rounded-xl border border-line bg-elev p-1 shadow-float">

@@ -41,6 +41,7 @@
   },
   "nav": {
     "navigateQuestions": "質問を移動",
+    "scrollTop": "一番上へ",
     "handle": "ナビゲーションハンドル（ドラッグで移動、タップでメニュー）",
     "hide": "非表示",
     "pageBranches": "このページの分岐 {count}件",
