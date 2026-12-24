@@ -30,6 +30,16 @@ const userData = process.env.BRANCH_USER_DATA || path.join(app.getPath('appData'
 mkdirSync(userData, { recursive: true });
 app.setPath('userData', userData);
 
+// 앱 서버(내장 bridge)·트레이는 하나만 띄운다 (ADR-153). 창을 닫아도 백그라운드에 남으므로(ADR-106)
+// 다시 실행하면 새 프로세스는 아무것도 만들지 않고 끝나고, 이미 떠 있는 쪽이 창을 보여준다.
+// 잠금은 userData 단위라 BRANCH_USER_DATA를 따로 준 개발·테스트 실행은 함께 뜬다.
+if (!app.requestSingleInstanceLock()) {
+  console.log('[octobooks] already running — showing the existing window');
+  app.exit(0);
+  process.exit(0);
+}
+app.on('second-instance', () => showOrCreateWindow());
+
 const bridgeLog = (m: string) => {
   if (process.env.BRANCH_BRIDGE_LOG) console.log(`[bridge] ${m}`);
 };
@@ -224,7 +234,7 @@ function showOrCreateWindow() {
   const existing = BrowserWindow.getAllWindows();
   const visible = existing.find((w) => w.isVisible());
   if (visible) {
-    visible.focus();
+    showWindow(visible);
     return;
   }
   const hidden = existing.find((w) => !w.isDestroyed());
@@ -299,6 +309,7 @@ function hideWindow(win: BrowserWindow) {
 
 /** Show window */
 function showWindow(win: BrowserWindow) {
+  if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
   if (process.platform === 'darwin' && app.dock) {

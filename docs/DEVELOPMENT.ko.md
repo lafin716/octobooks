@@ -52,6 +52,8 @@ pnpm --filter @branch/desktop build        # 렌더러 + main 번들 → apps/de
 pnpm --filter @branch/desktop start        # 빌드 결과 실행
 ```
 
+앱은 데이터 폴더마다 하나만 뜹니다(ADR-153). 다시 실행하면 이미 떠 있는 창을 보여줍니다. 설치된 앱과 개발 앱을 함께 띄우려면 폴더를 따로 주세요: `BRANCH_USER_DATA=/tmp/octobooks-dev pnpm --filter @branch/desktop dev`.
+
 패키징 (electron-builder, 결과물은 `apps/desktop/release/`):
 
 ```bash

@@ -52,6 +52,8 @@ pnpm --filter @branch/desktop build        # renderer + main bundle → apps/des
 pnpm --filter @branch/desktop start        # run the build
 ```
 
+Only one app runs per user-data folder (ADR-153): launching it again just shows the existing window. To run the dev app next to an installed one, give it its own folder: `BRANCH_USER_DATA=/tmp/octobooks-dev pnpm --filter @branch/desktop dev`.
+
 Packaging (electron-builder, output in `apps/desktop/release/`):
 
 ```bash
