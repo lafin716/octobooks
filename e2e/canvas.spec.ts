@@ -61,7 +61,7 @@ test('캔버스: 펜 필기 · 페이지 내용 가져오기 · 그 위에 쓰�
   await expect(strokes).toHaveCount(1);
 
   // 페이지 내용을 글 카드로 가져오기
-  await page.getByRole('button', { name: '가져오기' }).click();
+  await page.getByRole('button', { name: '가져오기', exact: true }).click();
   await page.locator('[data-canvas-import-source="page"]').click();
   const picker = page.getByRole('dialog', { name: '페이지 내용 가져오기' });
   await picker.locator('[data-canvas-import-picker] button').first().click();
@@ -264,7 +264,7 @@ test('캔버스 도구: 흰색 · 직접 고른 색 즐겨찾기 · 펜 굵기 �
   await expect(board.locator('svg path[fill="#ff8800"]')).toHaveCount(1);
 
   // 긴 페이지를 글 카드로 가져오면 카드 안에서 스크롤된다
-  await page.getByRole('button', { name: '가져오기' }).click();
+  await page.getByRole('button', { name: '가져오기', exact: true }).click();
   await page.locator('[data-canvas-import-source="page"]').click();
   const picker = page.getByRole('dialog', { name: '페이지 내용 가져오기' });
   await picker.locator('[data-canvas-import-picker] button').first().click();
@@ -347,7 +347,7 @@ test('캔버스: PDF 가져오기 → PDF 모드 · A4 가로로 바꾸기 · �
   const board = await newCanvas(page, mobile);
 
   // PDF를 가져오면 쪽마다 PDF 한 장
-  await page.getByRole('button', { name: '가져오기' }).click();
+  await page.getByRole('button', { name: '가져오기', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.locator('[data-canvas-import-source="pdf"]').click();
   await (await chooser).setFiles({ name: '강의자료.pdf', mimeType: 'application/pdf', buffer: tinyPdf(2) });

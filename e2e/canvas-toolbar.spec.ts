@@ -303,7 +303,7 @@ test('스포이드: 화면 스포이드가 없으면 판을 눌러 획·바탕 �
   });
   await onboard(page);
   await newCanvas(page, info.project.name === 'mobile');
-  await expect(page.getByRole('button', { name: '가져오기' })).not.toContainText('가져오기');
+  await expect(page.getByRole('button', { name: '가져오기', exact: true })).not.toContainText('가져오기');
 
   const board = (await page.getByLabel('캔버스 그림판').boundingBox())!;
   const y = board.y + board.height / 2;
